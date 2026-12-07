@@ -8,11 +8,15 @@ Established the responsive React workspace, the fixture-driven skills portfolio,
 
 Introduces Django REST Framework, the dedicated PostgreSQL configuration, a custom email user, secure session authentication, self-profile editing and restricted platform administration. The frontend keeps local demo modules behind authentication and isolates their browser snapshots per account. The milestone includes API and browser tests, security decisions and run instructions.
 
-## Recommended next phase · Server-backed skills and practice
+## Phase 3 · Persistent skills, practice, and evidence
 
-1. Deliver an account-scoped skill catalog and personal skill portfolio API with ownership tests.
-2. Move practice entries and scheduling to the server with validation, history and provenance.
-3. Migrate demo users through an explicit opt-in flow if importing browser data becomes desirable.
-4. Define testable data retention, access, export and deletion rules before collecting real competency evidence.
+Adds the shared catalogue, private skills, tracked portfolio, practice history and aggregates, and self-reported evidence. New accounts start empty and simulated activity stays in explicitly labelled demo views.
 
-Later milestones can address server-side assessments, organisations and membership roles, notifications and verified credentials. Predictive or AI-assisted work requires longitudinal evidence and validation. Payments and deployment are separate milestones.
+## Recommended Phase 4 · Server-graded assessments
+
+1. Establish a versioned question bank and assessment-attempt model with explicit ownership and scoring rules.
+2. Score attempts on the server and create assessment evidence linked to the attempt and rubric version.
+3. Build account-safe assessment history and tested provenance and correction workflows.
+4. Define retention, export, and deletion rules before collecting wider competency evidence.
+
+Organisation support, notifications, predictive analytics, payments and deployment belong to later milestones.

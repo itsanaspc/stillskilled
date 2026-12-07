@@ -69,7 +69,7 @@ export default function AssessmentRun() {
   const result = state.results.find((item) => item.id === resultId && item.assessmentId === id && item.answers)
   let view
   if (!quiz || !tracked) {
-    view = <><PageHeader title="Assessment unavailable" description="Choose an available assessment for a skill in your demo portfolio." /><Link className="button secondary" to="/skills">Manage tracked skills</Link></>
+    view = <><PageHeader title="Assessment unavailable" description="Choose another demo quiz or restore the browser-local examples in Settings." /><Link className="button secondary" to="/settings">Open Settings</Link></>
   } else if (resultId) {
     view = result ? <AssessmentFeedback quiz={quiz} result={result} /> : <PageHeader title="Result unavailable" description="This attempt has no saved answer feedback in your demo workspace." />
   } else {

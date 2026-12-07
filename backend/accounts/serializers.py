@@ -1,20 +1,12 @@
-from collections.abc import Mapping
-
 from django.contrib.auth.password_validation import validate_password
 from django.core.exceptions import ValidationError as DjangoValidationError
 from rest_framework import serializers
 
+from core.records import StrictFieldsMixin
+
 from .models import User
 
 PROFILE_FIELDS = ("first_name", "last_name", "job_title", "company", "bio")
-
-
-class StrictFieldsMixin:
-    def to_internal_value(self, data):
-        allowed = {field.field_name for field in self.fields.values() if not field.read_only}
-        if isinstance(data, Mapping) and data.keys() - allowed:
-            raise serializers.ValidationError({"detail": "One or more fields cannot be submitted."})
-        return super().to_internal_value(data)
 
 
 class CredentialsSerializer(StrictFieldsMixin, serializers.Serializer):

@@ -50,7 +50,7 @@ export default function Auth({ mode }: { mode: Mode }) {
 
   return <section className="auth-wrap"><div className="panel auth-card">
     <span className="section-icon"><KeyRound size={22} /></span><h1>{registering ? 'Create an account' : 'Log in to SkillExpiry'}</h1>
-    <p>{registering ? 'Create an individual account to access the sample workspace.' : 'Use your account to access your SkillExpiry workspace.'}</p>
+    <p>{registering ? 'Create an individual account to track skills and practice.' : 'Use your account to access your SkillExpiry workspace.'}</p>
     {registering && <DemoNote>Email verification is unavailable. Use an address you can remember for sign-in.</DemoNote>}
     {state.status === 'loading' ? <p role="status" className="loading"><span /> Checking your session…</p>
       : state.status === 'unavailable' ? <div className="form-stack"><FormError error={state.message} /><button className="button secondary" onClick={() => void restore()}>Retry session check</button></div>

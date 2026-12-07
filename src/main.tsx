@@ -4,7 +4,7 @@ import { BrowserRouter, Link, Route, Routes, useLocation, useNavigationType } fr
 import { DemoProvider } from './context/DemoContext'
 import { AuthProvider } from './context/AuthContext'
 import { useAuth } from './hooks/useAuth'
-import { AppLayout, SignOutButton } from './layouts/AppLayout'
+import { AppLayout } from './layouts/AppLayout'
 import { PublicLayout } from './layouts/PublicLayout'
 import { RequireAuth } from './layouts/RequireAuth'
 import './styles.css'
@@ -19,6 +19,8 @@ const AssessmentRun = lazy(() => import('./pages/AssessmentRun'))
 const Practice = lazy(() => import('./pages/Practice'))
 const Analytics = lazy(() => import('./pages/Analytics'))
 const Passport = lazy(() => import('./pages/Passport'))
+const DemoAnalytics = lazy(() => import('./pages/DemoAnalytics'))
+const DemoPassport = lazy(() => import('./pages/DemoPassport'))
 const Organisation = lazy(() => import('./pages/Organisation'))
 const Settings = lazy(() => import('./pages/Settings'))
 const Auth = lazy(() => import('./pages/Auth'))
@@ -45,7 +47,7 @@ function ScrollManager() {
 function WorkspaceLayout() {
   const { state } = useAuth()
   if (state.status !== 'authenticated') return null
-  return <DemoProvider key={state.user.id} accountId={state.user.id} recoveryAction={<SignOutButton />}><AppLayout /></DemoProvider>
+  return <DemoProvider key={state.user.id} accountId={state.user.id}><AppLayout /></DemoProvider>
 }
 
 createRoot(document.getElementById('root')!).render(
@@ -68,7 +70,9 @@ createRoot(document.getElementById('root')!).render(
             <Route path="assessments/:id" element={<AssessmentRun />} />
             <Route path="practice" element={<Practice />} />
             <Route path="analytics" element={<Analytics />} />
+            <Route path="analytics/demo" element={<DemoAnalytics />} />
             <Route path="passport" element={<Passport />} />
+            <Route path="passport/demo" element={<DemoPassport />} />
             <Route path="organisation" element={<Organisation />} />
             <Route path="settings" element={<Settings />} />
           </Route>

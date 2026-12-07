@@ -68,6 +68,9 @@ try {
   const migration = spawnSync(python, ['manage.py', 'migrate', settings, '--noinput'], backendOptions)
   if (migration.error) throw migration.error
   if (migration.status !== 0) throw new Error('Isolated test migrations failed')
+  const seed = spawnSync(python, ['manage.py', 'seed_skill_catalogue', settings], backendOptions)
+  if (seed.error) throw seed.error
+  if (seed.status !== 0) throw new Error('Isolated test catalogue seed failed')
 
   const backend = launch(python, ['manage.py', 'runserver', host + ':' + backendPort, settings, '--noreload'], backendOptions)
   const frontend = launch(process.execPath, [

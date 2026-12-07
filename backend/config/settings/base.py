@@ -18,6 +18,8 @@ INSTALLED_APPS = [
     "rest_framework",
     "accounts",
     "core.apps.CoreConfig",
+    "skills",
+    "practice",
 ]
 MIDDLEWARE = [
     "django.middleware.security.SecurityMiddleware",

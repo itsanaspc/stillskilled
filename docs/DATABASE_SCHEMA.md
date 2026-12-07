@@ -11,8 +11,15 @@ The development application uses `skillexpiry_user` on `skillexpiry_db` at `loca
 | `core_authattemptwindow` | HMAC key primary key, indexed window expiration, non-negative attempt counter |
 | `django_session` | Expiring server-managed sessions |
 | Django framework tables | Migration history, permissions, content types and administrator action logs |
+| `skills_skillcategory` | Unique name and slug, description, activation flag, and timestamps |
+| `skills_skill` | Category, source, optional private owner, display and normalized names, activation, and timestamps |
+| `skills_userskill` | Account, tracked entry, nullable personal proficiency, priority, learning objective, notes, archive and date fields |
+| `practice_practicelog` | Tracked skill, timestamp, duration, activity type, notes, ratings, and timestamps |
+| `skills_competencyevidence` | Tracked skill, source, numeric value, timestamp, notes, and creation date |
 
 The application lowercases and trims emails. A functional unique index on `LOWER(email)` enforces case-insensitive uniqueness even on writes that bypass the model's save method. The initial accounts migration establishes the custom user before dependent migrations use it. Organisation membership is a future relation, so organisation privileges have no global assignment field on the user.
+
+Phase 3 adds two partial unique indexes for system and private skill names and a unique account-to-skill relation. Checks enforce the source/owner pairing, portfolio priority and proficiency, practice ranges and activity type, and the evidence value range for each source. Composite indexes cover catalogue category and activation, portfolio account/status/add date, and practice/evidence per skill and event timestamp. Existing tables and account records are preserved by the additive migrations.
 
 ## PostgreSQL verification
 
@@ -21,6 +28,7 @@ Run these commands from the backend directory with the Conda environment active 
 ```powershell
 python manage.py verify_database
 python manage.py migrate
+python manage.py seed_skill_catalogue
 python manage.py verify_database --require-schema
 python manage.py showmigrations
 python manage.py makemigrations --check --dry-run

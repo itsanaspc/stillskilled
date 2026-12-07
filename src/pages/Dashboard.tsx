@@ -1,54 +1,59 @@
-import { useState } from 'react'
-import { Activity, CalendarDays, ClipboardCheck, Layers3, Plus, Target } from 'lucide-react'
+import { Activity, Archive, Clock3, Layers3, Plus } from 'lucide-react'
 import { Link } from 'react-router'
-import { RiskChart, TrendChart } from '../components/Charts'
-import { DemoNote, Empty, Metric, PageHeader, Panel, RiskBadge } from '../components/UI'
-import { useDemo } from '../hooks/useDemo'
-import { average, descendingDate, recommendations, summaries, trend } from '../features/competency/metrics'
-import { assessments } from '../data/assessments'
-import { dateKey, formatDate } from '../utils/dates'
+import { TrendChart } from '../components/Charts'
+import { Empty, Metric, PageHeader, Panel } from '../components/UI'
+import { chartWeeks, dateTimeLabel, formatMinutes, proficiencyLabel } from '../features/workspace/display'
+import { QueryView } from '../features/workspace/WorkspaceUI'
+import { useAuth } from '../hooks/useAuth'
+import { useWorkspaceQuery } from '../hooks/useWorkspaceQuery'
+import { workspacePath } from '../services/workspaceApi'
+import type { WorkspaceDashboard } from '../types/workspace'
 
 export default function Dashboard() {
-  const { state } = useDemo()
-  const [weeks, setWeeks] = useState(7)
-  const skills = summaries(state)
-  const score = average(skills.flatMap((item) => item.result ? [item.result.score] : []))
-  const practice = [...state.practice].sort(descendingDate).slice(0, 4)
-  const upcoming = state.scheduled.filter((item) => item.date >= dateKey()).sort((a, b) => a.date.localeCompare(b.date))
-  const refresh = recommendations(state).filter((item) => item.next <= dateKey()).slice(0, 3)
-
+  const { state } = useAuth()
+  const query = useWorkspaceQuery<WorkspaceDashboard>(workspacePath.dashboard)
+  const summary = query.data
+  const name = state.status === 'authenticated' ? state.user.first_name : ''
   return <>
-    <PageHeader title="Personal overview" description={'Welcome, ' + state.preferences.alias.split(/\s+/)[0] + '. See where your skills stand and what to practise next.'} action={<Link to="/practice?log=1" className="button primary"><Plus size={18} /> Log practice</Link>} />
-    <DemoNote>Demo workspace. Assessment scores come from sample history and quiz attempts. Refresh risk is a simulated estimate based on time since practice.</DemoNote>
-    <div className="metrics">
-      <Metric icon={Layers3} title="Tracked skills" value={skills.length} caption="Across your skill portfolio" />
-      <Metric icon={Target} title="Average competency" value={score === null ? '—' : score + '%'} caption="Latest assessment per skill" tone="blue" />
-      <Metric icon={Activity} title="Skills needing refresh" value={skills.filter((item) => item.next <= dateKey()).length} caption="Due for practice" tone="amber" />
-      <Metric icon={CalendarDays} title="Upcoming assessments" value={upcoming.length} caption={upcoming[0] ? 'Next on ' + formatDate(upcoming[0].date, true) : 'None scheduled'} tone="purple" />
-    </div>
-    <div className="dashboard-grid">
-      <Panel title="Skill retention trend" description="Average latest assessment score by week" action={<select aria-label="Trend period" value={weeks} onChange={(event) => setWeeks(Number(event.target.value))}><option value="4">Last 4 weeks</option><option value="7">Last 7 weeks</option><option value="12">Last 12 weeks</option></select>}>
-        <TrendChart data={trend(state, weeks)} />
-        <div className="chart-key"><i /> Demonstrated competency · Demo evidence</div>
-      </Panel>
-      <Panel title="Skill risk distribution" description="Estimated from practice gaps"><RiskChart items={skills} /></Panel>
-    </div>
-    <div className="dashboard-grid lower">
-      <Panel title="Recommended refresh tasks" description="Prioritised by recommended practice date" action={<Link to="/practice" className="text-link">Practice Centre</Link>}>
-        {refresh.length ? <ul className="record-list">{refresh.map((item) => <li key={item.skill.id}>
-          <span className="record-icon"><Target size={17} /></span><div><Link to={'/practice?skill=' + item.skill.id} className="record-title">{item.exercise.title}</Link><small>{item.skill.name} · {item.exercise.minutes} min</small></div><RiskBadge risk={item.risk} />
-        </li>)}</ul> : <Empty title="You’re up to date on refresh tasks" />}
-      </Panel>
-      <Panel title="Recent practice activity" description="Your latest logged sessions" action={<Link to="/practice#history" className="text-link">View history</Link>}>
-        {practice.length ? <ul className="record-list">{practice.map((item) => <li key={item.id}>
-          <span className="record-icon"><Activity size={17} /></span><div><strong>{state.skills.find((skill) => skill.id === item.skillId)?.name}</strong><small>{item.minutes} min · {item.source}</small></div><small>{formatDate(item.date, true)}</small>
-        </li>)}</ul> : <Empty title="No practice recorded yet"><Link to="/practice?log=1" className="text-link">Log your first session</Link></Empty>}
-      </Panel>
-    </div>
-    <Panel title="Upcoming assessments" action={<Link to="/assessments?tab=upcoming" className="text-link">View schedule</Link>}>
-      {upcoming.length ? <ul className="record-list">{upcoming.map((item) => <li key={item.assessmentId}>
-        <span className="record-icon"><ClipboardCheck size={17} /></span><div><Link className="record-title" to={'/assessments/' + item.assessmentId}>{assessments.find((quiz) => quiz.id === item.assessmentId)?.title}</Link><small>{formatDate(item.date)}</small></div>
-      </li>)}</ul> : <Empty title="No upcoming assessments" />}
-    </Panel>
+    <PageHeader title="Personal overview" description={(name ? 'Welcome, ' + name + '. ' : '') + 'Review your tracked skills and recorded practice.'}
+      action={summary && (summary.active_count
+        ? <Link to="/practice?log=1" className="button primary"><Plus size={18} /> Log practice</Link>
+        : <Link to="/skills" className="button primary"><Plus size={18} /> Add a skill</Link>)} />
+    <QueryView query={query} label="Loading your workspace…">
+      {summary && <>
+        <div className="metrics">
+          <Metric icon={Layers3} title="Active tracked skills" value={summary.active_count} caption="In your current portfolio" />
+          <Metric icon={Archive} title="Archived skills" value={summary.archived_count} caption="Practice history is retained" tone="blue" />
+          <Metric icon={Clock3} title="Total practice duration" value={formatMinutes(summary.practice.total_minutes)} caption="Across all tracked skills" tone="amber" />
+          <Metric icon={Activity} title="Practice sessions this week" value={summary.practice.weekly_sessions} caption="Since Monday · UTC" tone="purple" />
+        </div>
+        <div className="dashboard-grid">
+          <Panel title="Practice activity" description="Minutes logged per week · Last 12 weeks">
+            {summary.practice_activity.some((period) => period.minutes) ? <TrendChart data={chartWeeks(summary.practice_activity)} field="minutes" label="Minutes practised" percent={false} bars />
+              : <Empty title="No practice in the last 12 weeks"><Link className="text-link" to="/practice">Open Practice Centre</Link></Empty>}
+          </Panel>
+          <Panel title="Self-reported proficiency" description="Current levels across active tracked skills">
+            {summary.active_count ? <ul className="record-list">{summary.proficiency_distribution.map(({ level, count }) => <li key={level ?? 'none'}><div>{proficiencyLabel(level)}</div><strong>{count}</strong></li>)}</ul>
+              : <Empty title="No active skills to summarise" />}
+          </Panel>
+        </div>
+        <div className="dashboard-grid lower">
+          <Panel title="Recently practised skills" action={<Link className="text-link" to="/practice#history">View history</Link>}>
+            {summary.recent_skills.length ? <ul className="record-list">{summary.recent_skills.map((skill) => <li key={skill.id}><div>
+              <Link className="record-title" to={'/skills/' + skill.id}>{skill.name}</Link>
+              <small>{dateTimeLabel(skill.last_practised_at)}{skill.is_archived && ' · Archived'}</small>
+            </div></li>)}</ul> : <Empty title="No practice sessions recorded" />}
+          </Panel>
+          <Panel title="Skills with no recorded practice" description={summary.no_practice_count + ' active skills in this list'} action={<Link className="text-link" to="/skills">Open My Skills</Link>}>
+            {summary.no_practice_skills.length ? <ul className="record-list">{summary.no_practice_skills.map((skill) => <li key={skill.id}><div>
+              <Link className="record-title" to={'/practice?skill=' + skill.id + '&log=1'}>{skill.skill__name}</Link>
+            </div></li>)}</ul> : <Empty title="No unpractised active skills" />}
+          </Panel>
+        </div>
+        <Panel title="Demonstrated competency" action={<Link className="text-link" to="/assessments">Demo assessments</Link>}>
+          {summary.has_assessment_evidence ? <Link className="text-link" to="/passport">Review assessment evidence</Link> : <Empty title="Not yet assessed">Demonstrated competency requires assessment evidence.</Empty>}
+        </Panel>
+      </>}
+    </QueryView>
   </>
 }

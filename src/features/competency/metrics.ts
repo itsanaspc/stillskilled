@@ -1,6 +1,5 @@
 import type { DemoState, Risk, Skill } from '../../types/domain'
 import { dateKey, daysBetween, formatDate, shiftDate } from '../../utils/dates'
-import { exercises } from '../../data/demo'
 
 export const risks: Risk[] = ['High', 'Moderate', 'Low']
 export const riskColors: Record<Risk, string> = { High: 'var(--red)', Moderate: 'var(--amber)', Low: 'var(--green)' }
@@ -12,22 +11,11 @@ export function skillSummary(skill: Skill, state: DemoState, date = dateKey()) {
   const result = state.results.filter((entry) => entry.skillId === skill.id && entry.date <= date).sort(descendingDate)[0]
   const age = practice ? daysBetween(practice.date, date) : null
   const risk: Risk | null = age === null ? null : age >= 28 ? 'High' : age >= 14 ? 'Moderate' : 'Low'
-  return { skill, practice, result, risk, next: practice ? shiftDate(14, practice.date) : date }
+  return { skill, practice, result, risk }
 }
 
 export function summaries(state: DemoState) {
   return state.skills.map((skill) => skillSummary(skill, state))
-}
-
-export function recommendations(state: DemoState) {
-  return summaries(state).sort((a, b) => a.next.localeCompare(b.next)).map((item) => ({
-    ...item,
-    exercise: exercises[item.skill.id] ?? {
-      title: 'Practise ' + item.skill.name,
-      description: 'Complete one practical task and check the result against a reference example.',
-      minutes: 15,
-    },
-  }))
 }
 
 export function trend(state: DemoState, weeks: number, selected?: Skill[]) {

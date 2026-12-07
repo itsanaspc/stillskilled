@@ -1,45 +1,60 @@
 import { useState } from 'react'
-import { Activity, CalendarDays, Pencil, Target, Trash2 } from 'lucide-react'
-import { Link, useNavigate, useParams } from 'react-router'
-import { TrendChart } from '../components/Charts'
-import { DemoNote, Empty, Metric, PageHeader, Panel, RiskBadge } from '../components/UI'
-import { descendingDate, skillSummary, trend } from '../features/competency/metrics'
-import { RemoveSkill, SkillEditor } from '../features/skills/SkillEditor'
-import { useDemo } from '../hooks/useDemo'
-import { formatDate } from '../utils/dates'
+import { Activity, Archive, ArchiveRestore, Clock3, Pencil, Target } from 'lucide-react'
+import { Link, useParams } from 'react-router'
+import { Metric, PageHeader, Panel } from '../components/UI'
+import { EvidencePanel } from '../features/skills/EvidencePanel'
+import { EditCustomDialog, EditPortfolioDialog } from '../features/skills/SkillEditor'
+import { dateTimeLabel, formatMinutes, proficiencyLabel } from '../features/workspace/display'
+import { ConfirmAction, QueryView } from '../features/workspace/WorkspaceUI'
+import { useWorkspaceQuery } from '../hooks/useWorkspaceQuery'
+import { workspaceApi, workspacePath } from '../services/workspaceApi'
+import type { TrackedSkill } from '../types/workspace'
 
 export default function SkillDetail() {
-  const { id } = useParams()
-  const navigate = useNavigate()
-  const { state } = useDemo()
-  const [editor, setEditor] = useState(false)
-  const [removing, setRemoving] = useState(false)
-  const skill = state.skills.find((item) => item.id === id)
-  if (!skill) return <><PageHeader title="Skill unavailable" description="The requested skill is no longer in your demo portfolio." /><Link className="button secondary" to="/skills">Return to My Skills</Link></>
-  const summary = skillSummary(skill, state)
-  const results = state.results.filter((entry) => entry.skillId === id).sort(descendingDate)
-  const practice = state.practice.filter((entry) => entry.skillId === id).sort(descendingDate)
+  const { id = '' } = useParams()
+  const valid = /^[1-9]\d*$/.test(id)
+  const query = useWorkspaceQuery<TrackedSkill>(valid ? workspacePath.skill(id) : null)
+  const tracked = query.data
+  const [dialog, setDialog] = useState<'profile' | 'custom' | 'archive'>()
+  const [status, setStatus] = useState('')
+
+  function saved(message: string) {
+    setStatus(message)
+    setDialog(undefined)
+    query.reload()
+  }
 
   return <>
-    <Link className="text-link back-link" to="/skills">My Skills</Link>
-    <PageHeader title={skill.name} description={skill.category} action={<><button className="button secondary" onClick={() => setEditor(true)}><Pencil size={16} /> Edit skill</button><Link className="button primary" to={'/practice?skill=' + skill.id + '&log=1'}><Activity size={17} /> Log practice</Link></>} />
-    <DemoNote>Estimated refresh risk: <RiskBadge risk={summary.risk} />. The score below comes from simulated assessment evidence.</DemoNote>
-    <div className="metrics three">
-      <Metric title="Latest assessment" icon={Target} value={summary.result ? summary.result.score + '%' : '—'} caption={summary.result ? formatDate(summary.result.date) : 'No assessment evidence'} />
-      <Metric title="Last practice" icon={Activity} value={formatDate(summary.practice?.date, true)} caption={summary.practice ? summary.practice.minutes + ' min logged' : 'No practice logged'} tone="blue" />
-      <Metric title="Next recommended practice" icon={CalendarDays} value={formatDate(summary.next, true)} caption={summary.practice ? 'Based on a 14-day interval' : 'Start with a first session'} tone="amber" />
-    </div>
-    <Panel title="Historical performance" description="Latest demo assessment score at each weekly checkpoint"><TrendChart data={trend(state, 7, [skill])} /></Panel>
-    <div className="dashboard-grid lower">
-      <Panel title="Assessment history">
-        {results.length ? <ul className="record-list">{results.map((entry) => <li key={entry.id}><div><strong>{entry.title}</strong><small>{formatDate(entry.date)} · Simulated</small></div><strong>{entry.score}%</strong></li>)}</ul> : <Empty title="No assessments for this skill"><Link className="text-link" to="/assessments">Browse assessments</Link></Empty>}
-      </Panel>
-      <Panel title="Practice history">
-        {practice.length ? <ul className="record-list">{practice.map((entry) => <li key={entry.id}><div><strong>{entry.exercise ?? 'Practice session'}</strong><small>{formatDate(entry.date)} · {entry.source}</small></div><strong>{entry.minutes} min</strong></li>)}</ul> : <Empty title="No sessions recorded" />}
-      </Panel>
-    </div>
-    <button className="button secondary destructive-text" onClick={() => setRemoving(true)}><Trash2 size={16} /> Remove skill</button>
-    {editor && <SkillEditor skill={skill} onClose={() => setEditor(false)} />}
-    {removing && <RemoveSkill skill={skill} onClose={() => setRemoving(false)} onRemove={() => navigate('/skills')} />}
+    <Link to="/skills" className="text-link">Back to My Skills</Link>
+    {!valid && <PageHeader title="Skill unavailable" description="Choose a tracked skill from your portfolio." />}
+    <QueryView query={query}>
+      {tracked && <>
+        <PageHeader title={tracked.skill.name} description={tracked.skill.category.name + (tracked.is_archived ? ' · Archived' : '')}
+          action={<>{!tracked.is_archived && <Link to={'/practice?skill=' + tracked.id + '&log=1'} className="button primary"><Activity size={17} /> Log practice</Link>}
+            <button className="button secondary" onClick={() => setDialog('profile')}><Pencil size={17} /> Edit skill</button>
+            <button className="button secondary" onClick={() => setDialog('archive')}>{tracked.is_archived ? <ArchiveRestore size={17} /> : <Archive size={17} />}{tracked.is_archived ? 'Restore skill' : 'Archive skill'}</button></>} />
+        {status && <p className="success-note" role="status">{status}</p>}
+        <div className="metrics">
+          <Metric icon={Target} title="Self-reported proficiency" value={proficiencyLabel(tracked.proficiency)} caption="Current personal rating" />
+          <Metric icon={Clock3} title="Total practice" value={formatMinutes(tracked.practice_minutes)} caption={tracked.practice_sessions + ' logged sessions'} tone="blue" />
+          <Metric icon={Activity} title="Days since practice" value={tracked.days_since_practice ?? '—'} caption={dateTimeLabel(tracked.last_practised_at)} tone="amber" />
+          <Metric icon={Target} title="Demonstrated competency" value={tracked.has_assessment_evidence ? 'Available' : 'Not yet assessed'} caption="Assessment evidence" tone="purple" />
+        </div>
+        <Panel title="Learning plan" action={tracked.skill.source === 'private' && <button className="button secondary compact" onClick={() => setDialog('custom')}>Edit private skill</button>}>
+          {tracked.skill.description && <p>{tracked.skill.description}</p>}
+          <dl className="skill-facts"><dt>Priority</dt><dd className="priority-label">{tracked.priority}</dd><dt>Learning objective</dt><dd>{tracked.objective || 'No objective recorded'}</dd>
+            {tracked.notes && <><dt>Notes</dt><dd>{tracked.notes}</dd></>}</dl>
+          <Link className="text-link" to={'/practice?skill=' + tracked.id + '#history'}>View practice history</Link>
+        </Panel>
+        <EvidencePanel key={tracked.id} tracked={tracked} />
+        {dialog === 'profile' && <EditPortfolioDialog tracked={tracked} onClose={() => setDialog(undefined)} onSave={() => saved('Skill updated.')} />}
+        {dialog === 'custom' && <EditCustomDialog skill={tracked.skill} onClose={() => setDialog(undefined)} onSave={() => saved('Private skill updated.')} />}
+        {dialog === 'archive' && <ConfirmAction title={tracked.is_archived ? 'Restore this skill?' : 'Archive this skill?'}
+          action={tracked.is_archived ? 'Restore skill' : 'Archive skill'} execute={() => workspaceApi.setArchived(tracked.id, !tracked.is_archived)}
+          onClose={() => setDialog(undefined)} onSuccess={() => saved(tracked.is_archived ? 'Skill restored.' : 'Skill archived.')}>
+          {tracked.is_archived ? 'This skill will return to your active portfolio.' : 'Practice and evidence will remain in your history.'}
+        </ConfirmAction>}
+      </>}
+    </QueryView>
   </>
 }

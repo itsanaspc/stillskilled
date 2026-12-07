@@ -22,7 +22,7 @@ export default function Landing() {
           <p className="eyebrow"><span /> Competency intelligence</p>
           <h1>Skills don’t disappear overnight.<br /><em>They decay unnoticed.</em></h1>
           <p>SkillExpiry helps people and teams notice practice gaps, refresh the skills they rely on and see how their competency changes over time.</p>
-          <div className="hero-actions"><Link className="button primary" to="/dashboard">Explore personal demo</Link><Link className="button secondary" to="/organisation">View organisation preview</Link></div>
+          <div className="hero-actions"><Link className="button primary" to="/dashboard">Open personal workspace</Link><Link className="button secondary" to="/organisation">View organisation preview</Link></div>
           <small>Account sign-in · Local workspace with simulated data</small>
         </div>
         <div className="hero-preview">
@@ -43,7 +43,7 @@ export default function Landing() {
       <div className="feature-grid">{features.map(({ icon: Icon, title, text }) => <article className="feature" key={title}><span className="section-icon"><Icon /></span><h3>{title}</h3><p>{text}</p></article>)}</div>
     </section>
     <section className="process-section" id="how-it-works"><div className="wrap landing-section process-grid">
-      <div><p className="eyebrow">How it works</p><h2>Track, practise, assess.</h2><p>Use evidence from each step to decide where to spend your next practice session.</p><Link to="/skills" className="button secondary">Browse demo skills</Link></div>
+    <div><p className="eyebrow">How it works</p><h2>Track, practise, assess.</h2><p>Use evidence from each step to decide where to spend your next practice session.</p><Link to="/skills" className="button secondary">Browse the skill catalogue</Link></div>
       <ol className="process-list">
         <li><strong>Track the skills that matter</strong><p>Choose the capabilities you want to maintain and review their practice history.</p></li>
         <li><strong>Refresh skills regularly</strong><p>Follow practice recommendations and record the sessions you complete.</p></li>
@@ -57,6 +57,6 @@ export default function Landing() {
         <article><GraduationCap /><h3>Education</h3><p>Explore how recurring assessments and practice logs could support ongoing learning.</p><Link to="/assessments">Explore demo assessments</Link></article>
       </div>
     </section>
-    <section className="wrap landing-cta"><div><BarChart3 /><h2>See where your skills stand.</h2><p>Explore a sample workspace and try the full practice and assessment workflow.</p></div><Link className="button primary" to="/dashboard">Open demo workspace</Link></section>
+    <section className="wrap landing-cta"><div><BarChart3 /><h2>See where your skills stand.</h2><p>Track your skills, record practice, and explore demo assessments.</p></div><Link className="button primary" to="/dashboard">Open your workspace</Link></section>
   </>
 }

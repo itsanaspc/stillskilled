@@ -3,6 +3,7 @@ import secrets
 
 # Explicitly select this module for isolated tests. Local PostgreSQL is never used here.
 from .base import *  # noqa: F403
+from .base import AUTH_RATE_LIMITS as BASE_AUTH_RATE_LIMITS
 
 SECRET_KEY = secrets.token_urlsafe(64)
 ALLOWED_HOSTS = ["testserver", "localhost", "127.0.0.1"]
@@ -13,3 +14,6 @@ DATABASES = {
     }
 }
 PASSWORD_HASHERS = ["django.contrib.auth.hashers.PBKDF2PasswordHasher"]
+if DATABASES["default"]["NAME"] != ":memory:":
+    # Browser suites share a loopback address. Backend tests exercise registration limits.
+    AUTH_RATE_LIMITS = {**BASE_AUTH_RATE_LIMITS, "register_ip": (20, 900)}

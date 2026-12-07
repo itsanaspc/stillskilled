@@ -21,6 +21,8 @@ SkillExpiry helps people notice skill practice gaps, maintain practical competen
 
 The workspace starts with Python, Linux, SQL, Networking, Penetration testing, Git, JavaScript, Cloud computing, Incident response and Data analysis. Seed dates are generated relative to the local calendar when first loaded or reset.
 
-## Evidence and current limits
+## Phase 3 scope
 
-A simulated score comes from sample data or deterministic quiz grading. A self-reported record comes from a practice or certification form. Verified evidence would require an external confirmation workflow, so the demo includes no verified entries. The organisation preview uses a separate fictional fixture. All changes are scoped to this browser origin. Data sharing, identity, email, notifications and verification require future work.
+Accounts, portfolios, practice records, and self-reported evidence persist in PostgreSQL. The system catalogue starts with 54 skills across nine categories. Users choose which entries to track or create private custom skills. Dashboard and analytics totals derive from the signed-in account's actual practice records.
+
+Self-reported levels and practice activity are independent from assessed competency. Demo quizzes, simulated analytics, sample certifications, and the organisation preview use separate browser-local records. Server-graded assessment evidence, email, notifications, and data sharing are future capabilities.

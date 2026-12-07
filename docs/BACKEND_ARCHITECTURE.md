@@ -7,7 +7,10 @@ The backend is a Django 5.2 LTS project running on Python 3.12 with Django REST 
 | `backend/config` | Environment-based Django settings, URL registration, ASGI and WSGI entry points |
 | `backend/accounts` | Custom email user, account admin, authentication and self-profile API, serializers, migrations and tests |
 | `backend/core` | Liveness, safe CSRF error handling, account throttling, admin access policy and operational checks |
-| `src/services/authApi.ts` | Same-origin JSON transport, error decoding and CSRF requests |
+| `backend/skills` | Shared catalogue, private skills, scoped portfolios, and self-reported evidence |
+| `backend/practice` | Scoped practice history, UTC aggregates, and dashboard read models |
+| `src/services/apiClient.ts` | Same-origin JSON transport, error decoding, and CSRF requests |
+| `src/services/authApi.ts` and `src/services/workspaceApi.ts` | Account and workspace API contracts |
 | `src/context/AuthContext.tsx` | Session restoration, profile state and cross-tab session change notification |
 | `src/layouts/RequireAuth.tsx` | Workspace route authentication and return destination |
 | `src/services/demoService.ts` | Versioned browser demo data, namespaced by account UUID |
@@ -16,15 +19,15 @@ The backend is a Django 5.2 LTS project running on Python 3.12 with Django REST 
 
 | Future module | Intended ownership |
 | --- | --- |
-| Skills | Skill catalog and an individual's skill portfolio |
-| Practice | Practice exercises, logs and provenance |
 | Assessments | Question bank, scheduling, protected grading and evidence |
-| Analytics | Read models and aggregation over scoped records |
+| Assessment analytics | Aggregation over versioned and graded attempts |
 | Organisations | Tenants, memberships, department structure and tenant-scoped roles |
 | Notifications | Preferences, delivery and recovery/verification messages |
 | Competency intelligence | Baselines, evaluation and inference with uncertainty |
 
-Accounts own identity and self-profile details. Organisation permissions will come from membership in a particular organisation. Platform administration uses Django's account and permission infrastructure. Future domain modules should receive the authenticated actor and relevant scope explicitly. The liveness endpoint reports application process availability and makes no database query. Use `verify_database` to check PostgreSQL independently.
+Accounts own identity and profile details. Skill selectors enforce catalogue and portfolio visibility. Practice derives ownership through the portfolio and calculates aggregates on demand. Both modules reuse private responses, strict input validation, pagination, and timezone-aware fields. Management operations that add records to an active skill take a lock on its portfolio row so they serialize with archiving.
+
+Organisation permissions will come from membership in a particular organisation. The liveness endpoint reports application process availability. Use `verify_database` to check PostgreSQL independently.
 
 ## Verification modes
 

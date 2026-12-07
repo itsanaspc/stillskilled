@@ -2,7 +2,7 @@
 
 **Skills don't disappear overnight. They decay unnoticed.**
 
-Phase 2 integrates Django accounts and secure sessions with the existing React workspace. Skills, practice, assessments, analytics, certifications and team reporting still use clearly labelled simulated records.
+Phase 3 adds a PostgreSQL-backed skill catalogue, personal portfolio, practice history, and self-reported competency evidence to the existing React workspace. Django sessions protect access. Demo assessments, demo analytics, sample certifications, and the team preview use separate simulated data.
 
 ## Set up on Windows 11
 
@@ -41,6 +41,7 @@ Run Django from the repository root with Conda active.
 ```powershell
 python backend/manage.py verify_database
 python backend/manage.py migrate
+python backend/manage.py seed_skill_catalogue
 python backend/manage.py verify_database --require-schema
 python backend/manage.py runserver 127.0.0.1:8000
 ```
@@ -51,7 +52,7 @@ In another terminal, start the frontend.
 npm.cmd run dev
 ```
 
-Open **http://localhost:5173**, create an account, and enter the demo workspace. Vite proxies `/api/` to Django on port 8000. Optional platform administration runs on **http://127.0.0.1:8000/admin/**. To authorize a platform administrator locally, run `python backend/manage.py createsuperuser` and enter details interactively. This creates a Django account and leaves PostgreSQL privileges unchanged.
+Open **http://localhost:5173**, create an account, and open **My Skills** to add a catalogue or private skill. Every new portfolio starts empty. Vite proxies `/api/` to Django on port 8000. Optional platform administration runs on **http://127.0.0.1:8000/admin/**. To authorize a platform administrator locally, run `python backend/manage.py createsuperuser` and enter details interactively. This creates a Django account and leaves PostgreSQL privileges unchanged.
 
 ## Checks
 
@@ -71,7 +72,7 @@ npm.cmd test
 
 The Django and browser test suites select isolated SQLite settings explicitly. The browser test runner manages loopback servers on ports 8090 and 5190, with a scratch SQLite file under `.qa/`. Set `SKILLEXPIRY_TEST_PYTHON` to the full Conda Python path if needed, or activate the Conda environment first. To use an installed Chrome, set `$env:SKILLEXPIRY_TEST_BROWSER_CHANNEL = 'chrome'` before `npm.cmd test`. Run the browser suite against a built frontend by setting `$env:SKILLEXPIRY_TEST_PREVIEW = '1'` after the build.
 
-The demo workspace is scoped to the signed-in account and browser origin. In **Settings**, **Account profile** updates PostgreSQL-backed account information and **Demo profile** edits the local fictional alias. Demo assessments and risk estimates are simulated evidence. Password recovery and email verification are unavailable in this milestone.
+Skills and practice persist across browser sessions for the same account. **Dashboard** and **Analytics** report actual practice activity. The **Competency Passport** shows recorded evidence, and demonstrated competency is unavailable until assessment evidence exists. The local demo reset applies to browser examples and leaves database records intact. Password recovery and email verification are unavailable in this milestone.
 
 ## Documentation
 
@@ -82,6 +83,9 @@ The demo workspace is scoped to the signed-in account and browser origin. In **S
 - [Database schema](docs/DATABASE_SCHEMA.md)
 - [API specification](docs/API_SPECIFICATION.md)
 - [Authentication flow](docs/AUTHENTICATION_FLOW.md)
+- [Skill management](docs/SKILL_MANAGEMENT.md)
+- [Practice tracking](docs/PRACTICE_TRACKING.md)
+- [Competency evidence](docs/COMPETENCY_EVIDENCE.md)
 - [Security plan](docs/SECURITY_PLAN.md)
 - [Development roadmap](docs/DEVELOPMENT_ROADMAP.md)
 - [AI strategy](docs/AI_STRATEGY.md)

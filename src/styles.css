@@ -256,6 +256,24 @@ progress::-moz-progress-bar { background: var(--green); }
 .form-stack { display: grid; gap: .7rem; }
 .form-stack label { display: grid; gap: .25rem; font-size: .875rem; font-weight: 650; }
 .form-stack > .button { justify-self: start; }
+.workspace-feedback { padding: .75rem 1rem; }
+.workspace-toolbar { margin-bottom: .75rem; }
+.workspace-pager { display: flex; justify-content: center; align-items: center; flex-wrap: wrap; gap: .6rem; padding: .7rem; }
+.workspace-pager span, .practice-last { color: var(--muted); font-size: .85rem; }
+.catalogue-results { max-height: 19rem; overflow: auto; border: 1px solid var(--border); border-radius: 8px; }
+.form-stack .catalogue-option { display: flex; align-items: center; gap: .65rem; padding: .55rem .7rem; border-bottom: 1px solid var(--border); }
+.catalogue-option:last-child { border-bottom: 0; }
+.catalogue-option:has(input:checked) { background: var(--subtle); }
+.catalogue-option small { display: block; }
+.practice-filters label { display: grid; gap: .25rem; }
+.practice-filters { padding-inline: 0; }
+.record-list li > .record-actions { flex: 0 0 auto; }
+.practice-records li { flex-wrap: wrap; }
+.practice-records li > div:not(.record-actions) { min-width: 8rem; }
+.priority-label { text-transform: capitalize; }
+.skill-facts { display: grid; gap: .25rem .75rem; grid-template-columns: max-content minmax(0, 1fr); margin: .7rem 0; }
+.skill-facts dt { font-weight: 600; }
+.skill-facts dd { overflow-wrap: anywhere; }
 .field-hint { color: var(--muted); font-size: .84rem; }
 .form-error, .dialog .form-error { color: var(--red); font-size: .875rem; padding: .4rem 0; }
 .startup { min-height: 100dvh; display: grid; place-items: center; padding: 1rem; }

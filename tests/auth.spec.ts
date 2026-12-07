@@ -1,26 +1,5 @@
-import { expect, test, type Page } from '@playwright/test'
-
-const password = 'Cloudy!Marigold!Poetry55'
-
-async function fillRegistration(page: Page, email: string, secret = password) {
-  await page.getByLabel('First name').fill('Sample')
-  await page.getByLabel('Last name').fill('Person')
-  await page.getByLabel('Email address').fill(email)
-  await page.getByLabel('Password', { exact: true }).fill(secret)
-  await page.getByLabel('Confirm password').fill(secret)
-  await page.getByRole('button', { name: 'Create account', exact: true }).click()
-}
-
-async function login(page: Page, email: string, secret = password) {
-  await page.getByLabel('Email address').fill(email)
-  await page.getByLabel('Password', { exact: true }).fill(secret)
-  await page.getByRole('button', { name: 'Log in', exact: true }).click()
-}
-
-async function signOut(page: Page) {
-  await page.getByRole('button', { name: 'Sign out', exact: true }).click()
-  await expect(page).toHaveURL(/\/login$/)
-}
+import { expect, test } from '@playwright/test'
+import { createCustomSkill, fillRegistration, login, password, signOut } from './helpers'
 
 test('protects workspace routes and explains recovery availability', async ({ page }) => {
   await page.goto('/settings?view=account')
@@ -49,7 +28,7 @@ test('validates passwords and handles successful and duplicate registrations', a
   await expect(page.getByRole('alert')).toContainText('An account could not be created with this email.')
 })
 
-test('restores sessions, saves profiles, preserves the demo, and isolates it by account', async ({ page }) => {
+test('restores sessions, saves profiles, and isolates workspaces by account', async ({ page }) => {
   await page.goto('/settings')
   await page.locator('.auth-card').getByRole('link', { name: 'Create account' }).click()
   await fillRegistration(page, 'workspace.a@example.com')
@@ -72,9 +51,7 @@ test('restores sessions, saves profiles, preserves the demo, and isolates it by 
   expect((await (await page.request.get('/api/v1/me/')).json()).job_title).toBe('Sample engineer')
 
   await page.goto('/skills')
-  await page.getByRole('button', { name: 'Add skill' }).click()
-  await page.getByLabel('Skill name').fill('Account A sample skill')
-  await page.getByRole('button', { name: 'Save skill' }).click()
+  await createCustomSkill(page, 'Account A sample skill')
   await expect(page.getByRole('link', { name: 'Account A sample skill' })).toBeVisible()
 
   await signOut(page)

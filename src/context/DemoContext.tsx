@@ -1,10 +1,12 @@
 import { createContext, useEffect, useMemo, useState, useSyncExternalStore, type ReactNode } from 'react'
 import { createDemoService, type DemoAction } from '../services/demoService'
+import { createDemo } from '../data/demo'
 import type { DemoState } from '../types/domain'
 
 interface DemoContextValue {
   state: DemoState
   resolvedTheme: 'light' | 'dark'
+  storageError: string
   execute(action: DemoAction): Promise<DemoState>
 }
 
@@ -17,7 +19,7 @@ function subscribeToSystemTheme(notify: () => void) {
   return () => query.removeEventListener('change', notify)
 }
 
-export function DemoProvider({ accountId, children, recoveryAction }: { accountId: string; children: ReactNode; recoveryAction: ReactNode }) {
+export function DemoProvider({ accountId, children }: { accountId: string; children: ReactNode }) {
   const demoService = useMemo(() => createDemoService(accountId), [accountId])
   const [state, setState] = useState<DemoState>()
   const [error, setError] = useState('')
@@ -29,7 +31,12 @@ export function DemoProvider({ accountId, children, recoveryAction }: { accountI
     let active = true
     demoService.load().then(
       (data) => { if (active) setState(data) },
-      () => { if (active) setError('The demo workspace could not be loaded. Reset to restore the sample data.') },
+      () => {
+        if (active) {
+          setState(createDemo())
+          setError('Browser-local examples could not be loaded. Reset demo data in Settings to restore them.')
+        }
+      },
     )
     return () => { active = false }
   }, [demoService])
@@ -45,18 +52,7 @@ export function DemoProvider({ accountId, children, recoveryAction }: { accountI
     return next
   }
 
-  if (!state) return <main className="startup">
-    {error ? <div className="panel">
-      <h1>Workspace unavailable</h1>
-      <p role="alert">{error}</p>
-      <button className="button primary" onClick={() => {
-        if (window.confirm('Restore the sample workspace and replace existing demo data?')) {
-          void execute({ type: 'reset' }).catch(() => setError('The browser blocked local storage. Enable site storage and reload.'))
-        }
-      }}>Reset sample workspace</button>
-      {recoveryAction}
-    </div> : <p role="status" className="loading"><span /> Loading demo workspace…</p>}
-  </main>
+  if (!state) return <main className="startup"><p role="status" className="loading"><span /> Loading workspace…</p></main>
 
-  return <DemoContext.Provider value={{ state, resolvedTheme, execute }}>{children}</DemoContext.Provider>
+  return <DemoContext.Provider value={{ state, resolvedTheme, storageError: error, execute }}>{children}</DemoContext.Provider>
 }

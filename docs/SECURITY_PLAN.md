@@ -12,7 +12,15 @@
 
 ## Current limits
 
-Registration returns a conflict for an unavailable email, allowing an observer to distinguish registered addresses. Secure delivery and verification flows are still unavailable. Review that trade-off when adding verified signup. Local demo skill, practice and assessment data remain editable in browser storage and serve only as examples. Account-specific storage keys separate signed-in workspaces in the interface, while people with access to the same browser profile can inspect local data.
+Registration returns a conflict for an unavailable email, allowing an observer to distinguish registered addresses. Secure delivery and verification flows are still unavailable. Local demo records remain editable in browser storage and serve only as examples. The live workspace uses the authenticated API and stores its records in PostgreSQL.
+
+## Phase 3 workspace controls
+
+- Private skills and portfolio rows are scoped to the authenticated account. Practice and evidence selectors also enforce the ownership of the linked tracked skill.
+- Cross-account detail requests return 404. A foreign or inactive resource submitted as a relation is rejected. Account and protected record fields are absent from write contracts and are rejected if submitted.
+- Practice and catalogue writes retain Django session and CSRF validation. The server validates ranges, timestamps, and activity choices. PostgreSQL enforces relationships, scoped unique names, and numeric bounds.
+- Evidence creation assigns the self-reported source on the server. Evidence and user records are view-only in admin. Only system catalogue and category administration permit edits through the platform admin.
+- Demo examples remain separate from saved activity. An unavailable local demo snapshot does not block the signed-in user from accessing database-backed records.
 
 The built-in limits cover application attempts. A future ingress should supply a trusted client address and add upstream abuse controls. Never accept a forwarded-client header from an untrusted request. Clean up expired rate windows and sessions on a regular schedule if the service is operated continuously.
 

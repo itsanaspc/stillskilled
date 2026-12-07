@@ -7,4 +7,6 @@ urlpatterns = [
     path("admin/", admin.site.urls),
     path("api/v1/liveness/", LivenessView.as_view(), name="liveness"),
     path("api/v1/", include("accounts.urls")),
+    path("api/v1/", include("skills.urls")),
+    path("api/v1/", include("practice.urls")),
 ]
