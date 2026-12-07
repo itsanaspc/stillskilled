@@ -1,0 +1,24 @@
+# Security plan
+
+## Active Phase 2 controls
+
+- Django manages hashed passwords, server-side sessions, session rotation and logout invalidation. Registration enforces a 12-character minimum, common/numeric password checks and similarity checks.
+- Session and CSRF cookies are HttpOnly and use SameSite=Lax. HTTPS mode enables Secure cookies, HTTPS redirects and HSTS. Development mode is intended for loopback HTTP.
+- CSRF protection covers registration, login, logout and profile changes. Vite proxies the API on the same origin and the backend exposes no cross-origin API policy.
+- Only active users can authenticate. Profile changes use an explicit allowlist and are derived from the session user. Public registration always creates an individual.
+- The admin site requires an active Django staff superuser. It supports search, status and permissions. The PostgreSQL connection uses the dedicated non-superuser role.
+- Registration and login use database-backed fixed-window counters. Login has separate source-address and normalized-email buckets. Admin login has its own source-address bucket. Identifiers are HMACed and updates are atomic. The current trusted address is `REMOTE_ADDR`.
+- Runtime settings use an ignored `backend/.env` or process environment. The example contains empty secret and password values. API responses keep the credential failure generic and prevent caching.
+
+## Current limits
+
+Registration returns a conflict for an unavailable email, allowing an observer to distinguish registered addresses. Secure delivery and verification flows are still unavailable. Review that trade-off when adding verified signup. Local demo skill, practice and assessment data remain editable in browser storage and serve only as examples. Account-specific storage keys separate signed-in workspaces in the interface, while people with access to the same browser profile can inspect local data.
+
+The built-in limits cover application attempts. A future ingress should supply a trusted client address and add upstream abuse controls. Never accept a forwarded-client header from an untrusted request. Clean up expired rate windows and sessions on a regular schedule if the service is operated continuously.
+
+## Future controls
+
+- Establish account recovery, email verification, delivery abuse protections and admin MFA.
+- Authorize organisation operations through membership and explicit object scope. Cover boundaries with integration tests.
+- Move assessment items and grading to the protected API before accepting real competency claims.
+- Define data retention, exports, deletion, consent, audit events and backup practices before wider deployment.

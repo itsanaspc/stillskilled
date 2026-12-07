@@ -1,0 +1,25 @@
+# Frontend architecture
+
+SkillExpiry uses React, TypeScript and React Router in declarative mode. Vite serves the local app and splits page modules by route. Tailwind CSS provides reset and utilities. CSS custom properties define the colour tokens for light and dark appearance. Lucide icons and Recharts charts share those tokens.
+
+| Directory | Responsibility |
+| --- | --- |
+| `src/assets` | SkillExpiry SVG brand mark |
+| `src/components` | Shared controls, dialogs, chart wrappers and content states |
+| `src/layouts` | Public navigation and workspace shell |
+| `src/pages` | Route-level composition and page interaction state |
+| `src/features` | Skill forms and competency calculations |
+| `src/hooks` and `src/context` | Demo state, mutation feedback and theme application |
+| `src/services` | Async mock service, validation and versioned local persistence |
+| `src/types` and `src/data` | Domain types and sample fixtures |
+| `src/utils` | Calendar-date helpers |
+
+## State and data flow
+
+`DemoProvider` loads the workspace through `DemoService`. Components read the snapshot with `useDemo` and use `useDemoAction` for form submissions. Each mutation validates against current storage, writes a single complete snapshot and returns it to the provider. Skill removal clears associated practice, results and scheduled assessments in that same write. Calendar dates are stored as local YYYY-MM-DD dates.
+
+The dashboard and analytics derive display values from the same skill, practice and result records. Filters and form state remain at the page or component level. The app offers a recovery reset when workspace storage cannot be read. Multiple open tabs may display different snapshots until reloaded. The local service assumes a single active user session and provides no transactional cross-tab access.
+
+## Future API adapter
+
+Keep route components consuming the provider contract. Implement an adapter that translates typed actions to API requests and returns refreshed domain state. Apply incremental queries and pagination as real datasets grow. Server-side validation and useful HTTP error mapping belong in that adapter and API. Seed fixtures and assessment answer keys are local demonstration assets.

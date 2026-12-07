@@ -1,0 +1,79 @@
+import { StrictMode, Suspense, lazy, useEffect } from 'react'
+import { createRoot } from 'react-dom/client'
+import { BrowserRouter, Link, Route, Routes, useLocation, useNavigationType } from 'react-router'
+import { DemoProvider } from './context/DemoContext'
+import { AuthProvider } from './context/AuthContext'
+import { useAuth } from './hooks/useAuth'
+import { AppLayout, SignOutButton } from './layouts/AppLayout'
+import { PublicLayout } from './layouts/PublicLayout'
+import { RequireAuth } from './layouts/RequireAuth'
+import './styles.css'
+import './public.css'
+
+const Landing = lazy(() => import('./pages/Landing'))
+const Dashboard = lazy(() => import('./pages/Dashboard'))
+const Skills = lazy(() => import('./pages/Skills'))
+const SkillDetail = lazy(() => import('./pages/SkillDetail'))
+const Assessments = lazy(() => import('./pages/Assessments'))
+const AssessmentRun = lazy(() => import('./pages/AssessmentRun'))
+const Practice = lazy(() => import('./pages/Practice'))
+const Analytics = lazy(() => import('./pages/Analytics'))
+const Passport = lazy(() => import('./pages/Passport'))
+const Organisation = lazy(() => import('./pages/Organisation'))
+const Settings = lazy(() => import('./pages/Settings'))
+const Auth = lazy(() => import('./pages/Auth'))
+
+function ScrollManager() {
+  const { pathname, hash } = useLocation()
+  const navigation = useNavigationType()
+  useEffect(() => {
+    if (hash) {
+      const target = () => document.getElementById(hash.slice(1))
+      const scroll = () => target()?.scrollIntoView()
+      if (target()) { scroll(); return }
+      const observer = new MutationObserver(() => {
+        if (target()) { scroll(); observer.disconnect() }
+      })
+      observer.observe(document.body, { childList: true, subtree: true })
+      return () => observer.disconnect()
+    }
+    if (navigation !== 'POP') window.scrollTo(0, 0)
+  }, [pathname, hash, navigation])
+  return null
+}
+
+function WorkspaceLayout() {
+  const { state } = useAuth()
+  if (state.status !== 'authenticated') return null
+  return <DemoProvider key={state.user.id} accountId={state.user.id} recoveryAction={<SignOutButton />}><AppLayout /></DemoProvider>
+}
+
+createRoot(document.getElementById('root')!).render(
+  <StrictMode><BrowserRouter><AuthProvider><ScrollManager />
+    <Suspense fallback={<main className="startup"><p role="status" className="loading"><span /> Loading view…</p></main>}>
+      <Routes>
+        <Route element={<PublicLayout />}>
+          <Route index element={<Landing />} />
+          <Route path="login" element={<Auth key="login" mode="login" />} />
+          <Route path="register" element={<Auth key="register" mode="register" />} />
+          <Route path="forgot-password" element={<Auth key="forgot" mode="forgot" />} />
+          <Route path="*" element={<section className="wrap not-found"><h1>Page unavailable</h1><p>Check the address or return to the demo workspace.</p><Link className="button primary" to="/dashboard">Open workspace</Link></section>} />
+        </Route>
+        <Route element={<RequireAuth />}>
+          <Route element={<WorkspaceLayout />}>
+            <Route path="dashboard" element={<Dashboard />} />
+            <Route path="skills" element={<Skills />} />
+            <Route path="skills/:id" element={<SkillDetail />} />
+            <Route path="assessments" element={<Assessments />} />
+            <Route path="assessments/:id" element={<AssessmentRun />} />
+            <Route path="practice" element={<Practice />} />
+            <Route path="analytics" element={<Analytics />} />
+            <Route path="passport" element={<Passport />} />
+            <Route path="organisation" element={<Organisation />} />
+            <Route path="settings" element={<Settings />} />
+          </Route>
+        </Route>
+      </Routes>
+    </Suspense>
+  </AuthProvider></BrowserRouter></StrictMode>,
+)
