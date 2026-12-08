@@ -47,6 +47,7 @@ python backend/manage.py migrate --noinput
 python backend/manage.py seed_skill_catalogue
 python backend/manage.py seed_assessments
 python backend/manage.py seed_expanded_assessments
+python backend/manage.py seed_learning
 python backend/manage.py validate_question_bank
 python backend/manage.py verify_database --require-schema
 python backend/manage.py runserver 127.0.0.1:8000
@@ -166,3 +167,20 @@ To verify retention manually, open Python from **My Skills** before completing a
 - [Security plan](docs/SECURITY_PLAN.md)
 - [Development roadmap](docs/DEVELOPMENT_ROADMAP.md)
 - [AI strategy](docs/AI_STRATEGY.md)
+
+## Personalized learning plans
+
+Phase 6.4 provides rule-based learning recommendations regardless of research participation or model availability. Open **Learning Plan** in your signed-in workspace, save your time budget and learning days, then generate a daily or weekly plan.
+
+```powershell
+Set-Location 'E:\SaaS Project'
+conda activate skillexpiry
+python backend/manage.py migrate --noinput
+python backend/manage.py seed_skill_catalogue
+python backend/manage.py seed_assessments
+python backend/manage.py seed_expanded_assessments
+python backend/manage.py seed_learning
+python tests/postgres_learning_smoke.py
+```
+
+The [learning engine guide](docs/LEARNING_RECOMMENDATION_ENGINE.md) explains inputs and evidence limits. See [Personalized learning plans](docs/PERSONALIZED_LEARNING_PLANS.md), [Ranking](docs/RECOMMENDATION_RANKING.md) and [Validation](docs/RECOMMENDATION_VALIDATION_PLAN.md).

@@ -4,6 +4,7 @@ import { TrendChart } from '../components/Charts'
 import { Empty, Metric, PageHeader, Panel } from '../components/UI'
 import { ResultList } from '../features/assessments/AssessmentHistory'
 import { RetentionSummary } from '../features/retention/RetentionSummary'
+import { LearningSummary } from '../features/learning/LearningSummary'
 import { chartWeeks, dateTimeLabel, formatMinutes, proficiencyLabel } from '../features/workspace/display'
 import { QueryView } from '../features/workspace/WorkspaceUI'
 import { useAuth } from '../hooks/useAuth'
@@ -30,6 +31,7 @@ export default function Dashboard() {
           <Metric icon={Activity} title="Practice sessions this week" value={summary.practice.weekly_sessions} caption="Since Monday · UTC" tone="purple" />
         </div>
         <RetentionSummary />
+        <LearningSummary mode="overview" />
         <div className="dashboard-grid">
           <Panel title="Practice activity" description="Minutes logged per week · Last 12 weeks">
             {summary.practice_activity.some((period) => period.minutes) ? <TrendChart data={chartWeeks(summary.practice_activity)} field="minutes" label="Minutes practised" percent={false} bars />

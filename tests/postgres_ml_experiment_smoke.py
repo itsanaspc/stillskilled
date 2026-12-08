@@ -1,6 +1,5 @@
 """Verify Phase 6.3's live no-data behavior without creating a model."""
 
-# ruff: noqa: E402
 import os
 import sys
 from io import StringIO
@@ -53,7 +52,10 @@ def main():
         )
         record_consent(member, True)
         now = timezone.now()
-        assert readiness(now)["consenting_participants"] == active["consenting_participants"]
+        assert (
+            readiness(now)["consenting_participants"]
+            == active["consenting_participants"]
+        )
         if (
             active["eligible_pairs"] == 0
             and not ModelExperiment.objects.filter(status="approved").exists()
@@ -82,7 +84,9 @@ def main():
             assert not (private / "must-not-exist").exists()
             client = APIClient(HTTP_HOST="localhost")
             client.force_authenticate(member)
-            response = client.get(f"/api/v1/me/skills/{track.pk}/assessment-prediction/")
+            response = client.get(
+                f"/api/v1/me/skills/{track.pk}/assessment-prediction/"
+            )
             assert response.status_code == 200 and response.json()["prediction"] is None
         else:
             print(

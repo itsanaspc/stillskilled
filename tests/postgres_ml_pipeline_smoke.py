@@ -1,6 +1,5 @@
 """Live Phase 6.2 check. Synthetic consent events roll back and no real rows are exported."""
 
-# ruff: noqa: E402
 import os
 import sys
 from io import StringIO
@@ -69,8 +68,14 @@ def main():
                 ("validate_ml_dataset", {"source": str(source.source_path)}),
                 ("ml_dataset_diagnostics", {"source": str(source.source_path)}),
                 ("ml_training_readiness", {"source": str(source.source_path)}),
-                ("prepare_ml_dataset", {"source": str(source.source_path), "dry_run": True}),
-                ("validate_ml_dataset", {"source": str(target), "source_export": str(raw)}),
+                (
+                    "prepare_ml_dataset",
+                    {"source": str(source.source_path), "dry_run": True},
+                ),
+                (
+                    "validate_ml_dataset",
+                    {"source": str(target), "source_export": str(raw)},
+                ),
             ):
                 output = StringIO()
                 call_command(cmd, stdout=output, **extra)

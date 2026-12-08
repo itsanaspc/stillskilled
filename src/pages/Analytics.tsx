@@ -4,6 +4,7 @@ import { Empty, PageHeader, Panel } from '../components/UI'
 import { TrendChart } from '../components/Charts'
 import { RetentionTrend } from '../features/retention/RetentionDetails'
 import { RetentionSummary } from '../features/retention/RetentionSummary'
+import { LearningSummary } from '../features/learning/LearningSummary'
 import { chartWeeks, formatMinutes } from '../features/workspace/display'
 import { QueryView } from '../features/workspace/WorkspaceUI'
 import { useWorkspaceQuery } from '../hooks/useWorkspaceQuery'
@@ -22,6 +23,7 @@ export default function Analytics() {
   const hasPractice = history.some((period) => period.sessions > 0)
   return <>
     <PageHeader title="Analytics" description="Review practice activity and server-graded assessment results." action={<Link className="button secondary" to="/analytics/demo">Demo analytics</Link>} />
+    <LearningSummary mode="progress" />
     <QueryView query={portfolio}>
       <div className="page-actions">
         <select aria-label="Analytics skill" value={skill} onChange={(event) => setSkill(event.target.value)}>

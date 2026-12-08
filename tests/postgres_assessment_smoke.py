@@ -1,7 +1,5 @@
 """Run explicitly against the existing, migrated StillSkilled development database."""
 
-# ruff: noqa: E402
-
 import os
 import sys
 from concurrent.futures import ThreadPoolExecutor
@@ -31,7 +29,9 @@ from skills.models import CompetencyEvidence, UserSkill
 User = get_user_model()
 prefix = "phase4-smoke-" + uuid4().hex
 emails = [f"{prefix}-{n}@example.invalid" for n in (1, 2)]
-version = AssessmentVersion.objects.get(assessment__slug="python-data-review", status="published")
+version = AssessmentVersion.objects.get(
+    assessment__slug="python-data-review", status="published"
+)
 
 with connection.cursor() as cursor:
     cursor.execute("SELECT current_database(), current_user")
@@ -82,9 +82,13 @@ try:
     assert result.percentage == 100 and result.passed
     assert evidence.value == 100 and evidence.user_skill_id == first.pk
     assert AssessmentSchedule.objects.get(user_skill=first).interval_days == 30
-    rejects_mutation(lambda: AssessmentVersion.objects.filter(pk=version.pk).update(snapshot={}))
     rejects_mutation(
-        lambda: CompetencyEvidence.objects.filter(pk=evidence.pk).update(user_skill=second)
+        lambda: AssessmentVersion.objects.filter(pk=version.pk).update(snapshot={})
+    )
+    rejects_mutation(
+        lambda: CompetencyEvidence.objects.filter(pk=evidence.pk).update(
+            user_skill=second
+        )
     )
 
     client = APIClient(HTTP_HOST="localhost")

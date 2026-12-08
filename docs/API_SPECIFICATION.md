@@ -107,3 +107,22 @@ The track ID refers to a user's tracked skill, while `catalogue_skill` identifie
 `GET me/skills/{id}/assessment-prediction/` requires an authenticated member and their owned tracked skill. The optional `attempt` query parameter identifies an owned open attempt for that skill. Foreign skills and attempts return 404. Requests are rate limited per account.
 
 Unavailable results return `status: "unavailable"`, a reason, and `prediction: null`. An eligible approved model returns the raw assessment-score prediction, bounded presentation value, target and model version, labelled experimental. The service accepts no caller-supplied score, predictor rows or artifact paths. Observed scores and Phase 5 retention retain their existing endpoints. [Prediction service](ML_PREDICTION_SERVICE.md)
+
+## Learning API
+
+All paths below are under `/api/v1/`. Session authentication applies to every endpoint. POST and PATCH requests require CSRF.
+
+| Method | Path | Request or response |
+| --- | --- | --- |
+| GET, PATCH | `me/learning/preferences/` | Defaults or saved preferences. PATCH accepts enabled, daily_minutes, days (Monday = 0), timezone, practice_minutes, max_activities, difficulty, formats, goals. A goals payload replaces the current list. |
+| GET | `me/learning/recommendations/` | Paginated priority order; optional tracked `skill` filter. |
+| GET | `me/learning/topic-evidence/` | Paginated skill observations; optional tracked `skill` filter. |
+| GET | `me/learning/plans/` | Week containing optional local `date` with dates, preferences and existing plans. |
+| POST | `me/learning/plans/generate/` | Optional `date`, `weekly`, `regenerate`. Returns the generated or reused plan records. |
+| GET | `me/learning/plans/{id}/` | Account-owned day and its item history. |
+| POST | `me/learning/items/{id}/{action}/` | `start`, `skip` and `replace` accept empty bodies. `complete` accepts optional `actual_minutes` and `practice_log`. `reschedule` takes `date`. `feedback` takes `value`. |
+| POST | `me/learning/feedback/reset/` | Empty body; 204 on success. |
+| GET | `me/learning/progress/` | Completion, recorded time and recent completed activities for the week containing optional `date`. |
+| GET | `learning/resources/` | Paginated active verified resources, optional catalogue `skill` and `resource_type`. |
+
+Dates use ISO 8601 calendar dates. Successful writes return 200 unless stated. Invalid input returns 400, unauthenticated or CSRF-rejected requests 403, foreign records 404, conflicts 409 and rate-limited generation 429.

@@ -22,6 +22,7 @@ INSTALLED_APPS = [
     "practice",
     "assessments",
     "retention",
+    "learning",
     "research",
 ]
 MIDDLEWARE = [
@@ -89,6 +90,7 @@ AUTH_RATE_LIMITS = {
     "assessment_submit": (25, 3600),
     "assessment_responses": (240, 300),
     "assessment_prediction": (20, 60),
+    "learning_generate": (30, 60),
 }
 LANGUAGE_CODE = "en-us"
 TIME_ZONE = "UTC"

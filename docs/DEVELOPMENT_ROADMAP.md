@@ -36,8 +36,10 @@ Adds source validation against current consent, a feature registry, exact cutoff
 
 Adds the gated baseline and candidate runner, validation-only selection, one-time holdout confirmation per protocol, signed numeric model artifacts and explicit approval. The live cohort remains blocked and Phase 5 retention continues unchanged. [Experiment engine](ML_EXPERIMENT_ENGINE.md)
 
-## Phase 6.4 · Evidence review and experimental monitoring
+## Phase 6.4 personalized learning
 
-Collect consented comparable repeats and independently reviewed parallel forms. Review the first genuine reports by protocol and define monitoring for supported cohorts, drift, and recalibration before wider use. [Evaluation strategy](ML_EVALUATION_STRATEGY.md)
+Phase 6.4 adds curated learning content, topic evidence, deterministic ranking, configurable daily and weekly plans, progress and private feedback. Phase 6.5 can evaluate recommendation usefulness with editorial review, accessibility/usability studies and explicit privacy controls before adding any generative capabilities. See [Recommendation validation plan](RECOMMENDATION_VALIDATION_PLAN.md).
+
+Collect consented comparable repeats and independently reviewed parallel forms as separate ongoing research. Review future reports by protocol and define monitoring for supported cohorts, drift and recalibration. [Evaluation strategy](ML_EVALUATION_STRATEGY.md)
 
 Organisation support, notifications, calibrated predictions, payments and deployment belong to later milestones.

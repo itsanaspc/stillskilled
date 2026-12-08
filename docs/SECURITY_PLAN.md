@@ -62,3 +62,7 @@ The built-in limits cover application attempts. A future ingress should supply a
 - Authorize organisation operations through membership and explicit object scope. Cover boundaries with integration tests.
 - Evaluate question validity and define appeals, correction and review policies before using assessments in consequential decisions.
 - Define data retention, exports, deletion, consent, audit events and backup practices before wider deployment.
+
+## Phase 6.4 learning privacy
+
+Learning plans and feedback are private account data for operational personalization. Learning APIs use existing session authentication, CSRF protection, database-backed generation throttling and explicit ownership checks. The topic API projects marks and topic metadata while excluding question answers and answer keys. Provider links are editorial, HTTPS-only and opened without a referrer. Resource admin excludes private plan records. See [Learning engine security](LEARNING_ENGINE_SECURITY.md).

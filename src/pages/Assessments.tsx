@@ -102,7 +102,7 @@ function Schedule() {
       retention.reload()
     })
   }
-  return <Panel title="Upcoming reassessments" description="Choose a fixed interval for each skill.">
+  return <Panel title="Upcoming reassessments" description="Choose a fixed interval for each skill." action={<Link className="text-link" to="/learning">Plan a reassessment</Link>}>
     <QueryView query={tracks}>
       {tracks.data?.length ? <form className="form-stack" onSubmit={submit}>
         <label>Tracked skill<select aria-label="Reassessment skill" required value={track} onChange={(event) => { setTrack(event.target.value); setNotice('') }}>

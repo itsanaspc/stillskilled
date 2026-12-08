@@ -1,6 +1,5 @@
 """Controlled Phase 6.1 PostgreSQL check. All synthetic writes roll back."""
 
-# ruff: noqa: E402
 import os
 import sys
 from pathlib import Path
@@ -14,7 +13,12 @@ import django
 django.setup()
 
 from assessments.exposure import attempt_exposure
-from assessments.models import AssessmentItem, AssessmentVersion, QuestionOption, QuestionVersion
+from assessments.models import (
+    AssessmentItem,
+    AssessmentVersion,
+    QuestionOption,
+    QuestionVersion,
+)
 from assessments.workflows import start, submit
 from django.contrib.auth import get_user_model
 from django.db import IntegrityError, connection, transaction
@@ -63,7 +67,10 @@ def main():
         client.force_authenticate(member)
         assert client.get("/api/v1/me/research-consent/").json()["participating"]
         assert (
-            client.get(f"/api/v1/me/assessment-attempts/{second.pk}/exposure/").status_code == 200
+            client.get(
+                f"/api/v1/me/assessment-attempts/{second.pk}/exposure/"
+            ).status_code
+            == 200
         )
 
         item = version.items.first()
@@ -79,7 +86,9 @@ def main():
         )
         rejects(lambda: AssessmentItem.objects.filter(pk=item.pk).update(position=99))
         rejects(
-            lambda: ResearchConsentEvent.objects.filter(pk=granted.pk).update(participating=False)
+            lambda: ResearchConsentEvent.objects.filter(pk=granted.pk).update(
+                participating=False
+            )
         )
         record_consent(member, False)
         assert not client.get("/api/v1/me/research-consent/").json()["participating"]

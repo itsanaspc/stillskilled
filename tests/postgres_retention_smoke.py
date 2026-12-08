@@ -1,6 +1,5 @@
 """Run explicitly with the migrated, seeded local StillSkilled database."""
 
-# ruff: noqa: E402
 import os
 import sys
 from concurrent.futures import ThreadPoolExecutor
@@ -53,7 +52,9 @@ def main():
         with transaction.atomic():
             owner, outsider = (users.create_user(email=email) for email in emails)
             first = UserSkill.objects.create(user=owner, skill=version.assessment.skill)
-            second = UserSkill.objects.create(user=outsider, skill=version.assessment.skill)
+            second = UserSkill.objects.create(
+                user=outsider, skill=version.assessment.skill
+            )
             attempt, _ = start(owner, version, first.pk)
             answers = [
                 {"question_id": item["id"], "answer": item["rule"]["expected"]}
@@ -77,9 +78,15 @@ def main():
             jobs = [workers.submit(worker) for _ in range(2)]
             outcomes = sorted(task.result(timeout=30) for task in jobs)
         assert outcomes == [(0, 1), (1, 0)], outcomes
-        snapshot = SkillRetentionSnapshot.objects.get(user_skill=first, calculation_day=now.date())
+        snapshot = SkillRetentionSnapshot.objects.get(
+            user_skill=first, calculation_day=now.date()
+        )
         assert snapshot.baseline_evidence_id == baseline.pk
-        assert snapshot.index == 100 and snapshot.risk == "low" and snapshot.quality == "limited"
+        assert (
+            snapshot.index == 100
+            and snapshot.risk == "low"
+            and snapshot.quality == "limited"
+        )
         assert snapshot.inputs["baseline"]["score"] == 66.67
 
         fields = {
@@ -96,15 +103,19 @@ def main():
         }
         expect_integrity_error(lambda: SkillRetentionSnapshot.objects.create(**fields))
         expect_integrity_error(
-            lambda: SkillRetentionSnapshot.objects.create(**{**fields, "user_skill": second})
-        )
-        expect_integrity_error(
-            lambda: SkillRetentionSnapshot.objects.filter(pk=snapshot.pk).update(index=999)
-        )
-        expect_integrity_error(
-            lambda: RetentionConfiguration.objects.filter(pk=snapshot.configuration_id).update(
-                half_life_days=1
+            lambda: SkillRetentionSnapshot.objects.create(
+                **{**fields, "user_skill": second}
             )
+        )
+        expect_integrity_error(
+            lambda: SkillRetentionSnapshot.objects.filter(pk=snapshot.pk).update(
+                index=999
+            )
+        )
+        expect_integrity_error(
+            lambda: RetentionConfiguration.objects.filter(
+                pk=snapshot.configuration_id
+            ).update(half_life_days=1)
         )
 
         client = APIClient(HTTP_HOST="localhost")

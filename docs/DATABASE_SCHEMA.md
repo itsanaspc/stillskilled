@@ -76,3 +76,9 @@ python manage.py migrate --check
 ```
 
 The verification command checks the dedicated database, role, non-superuser status, listener port, schema permissions and, when requested, user indexes. Migrations create the application tables and indexes in the existing schema. Expired authentication counters can be removed with `python manage.py prune_auth_windows`. Django provides `python manage.py clearsessions` for expired sessions.
+
+## Phase 6.4 learning schema
+
+`Preference` is one-to-one with the account. Each `Goal` references a unique preference and tracked skill pair. `Topic` has a unique catalogue skill and slug. `Resource` and `ActivityTemplate` link to topics and have stable unique slugs. `Prerequisite` relates skills or topic pairs, with separate conditional uniqueness and serialized required-cycle validation.
+
+`Plan` is unique per user and local calendar day. `Item` references a plan and tracked skill, stores a recommendation snapshot and policy, preserves time estimates and reported duration separately, and can link to a unique practice log and successor. Conditional uniqueness excludes cancelled rows to preserve replaced recommendations. `Event` appends state transitions and feedback to the owned item. All application migrations are additive.

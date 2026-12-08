@@ -54,14 +54,18 @@ export function Metric({ icon: Icon, title, value, caption, tone = 'green' }: { 
     <p>{title}</p><strong>{value}</strong><small>{caption}</small></article>
 }
 
-export function Dialog({ title, children, onClose }: { title: string; children: ReactNode; onClose(): void }) {
+export function Dialog({ title, children, onClose, className = '' }: { title: string; children: ReactNode; onClose(): void; className?: string }) {
   const ref = useRef<HTMLDialogElement>(null)
   useEffect(() => {
     const dialog = ref.current
+    const opener = document.activeElement
     dialog?.showModal()
-    return () => dialog?.close()
+    return () => {
+      dialog?.close()
+      if (opener instanceof HTMLElement && opener.isConnected) opener.focus()
+    }
   }, [])
-  return <dialog ref={ref} className="dialog" aria-label={title} onCancel={(event) => { event.preventDefault(); onClose() }}>
+  return <dialog ref={ref} className={'dialog ' + className} aria-label={title} onCancel={(event) => { event.preventDefault(); onClose() }}>
     <header><h2>{title}</h2><button type="button" className="icon-button" aria-label="Close dialog" onClick={onClose}><X /></button></header>
     {children}
   </dialog>

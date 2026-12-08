@@ -9,6 +9,7 @@ const links = [
   { to: '/skills', name: 'My Skills', icon: Target },
   { to: '/assessments', name: 'Assessments', icon: ListChecks },
   { to: '/practice', name: 'Practice Centre', icon: Activity },
+  { to: '/learning', name: 'Learning Plan', icon: BookOpenCheck },
   { to: '/analytics', name: 'Analytics', icon: BarChart3 },
   { to: '/passport', name: 'Competency Passport', icon: ShieldCheck },
   { to: '/organisation', name: 'Organisation preview', icon: Building2 },
@@ -80,11 +81,11 @@ export function AppLayout() {
       <div className="sidebar-main">
         <p className="nav-caption">Workspace</p>
         <nav aria-label="Workspace">
-          {links.slice(0, 6).map(({ to, name, icon: Icon }) => <NavLink key={to} to={to} title={name} aria-label={name} onClick={() => setMobile(false)}><Icon size={19} /><span>{name}</span></NavLink>)}
+          {links.slice(0, 7).map(({ to, name, icon: Icon }) => <NavLink key={to} to={to} title={name} aria-label={name} onClick={() => setMobile(false)}><Icon size={19} /><span>{name}</span></NavLink>)}
         </nav>
         <p className="nav-caption manage-caption">Manage</p>
         <nav aria-label="Manage">
-          {links.slice(6).map(({ to, name, icon: Icon }) => <NavLink key={to} to={to} title={name} aria-label={name} onClick={() => setMobile(false)}><Icon size={19} /><span>{name}</span></NavLink>)}
+          {links.slice(7).map(({ to, name, icon: Icon }) => <NavLink key={to} to={to} title={name} aria-label={name} onClick={() => setMobile(false)}><Icon size={19} /><span>{name}</span></NavLink>)}
         </nav>
       </div>
       <div className="sidebar-bottom"><span className="sidebar-demo"><BookOpenCheck size={17} /><span>Personal workspace</span></span>

@@ -4,6 +4,7 @@ import { Link, useParams } from 'react-router'
 import { Metric, PageHeader, Panel } from '../components/UI'
 import { EvidencePanel } from '../features/skills/EvidencePanel'
 import { AssessmentHistory } from '../features/assessments/AssessmentHistory'
+import { LearningSummary } from '../features/learning/LearningSummary'
 import { RetentionDetails } from '../features/retention/RetentionDetails'
 import { EditCustomDialog, EditPortfolioDialog } from '../features/skills/SkillEditor'
 import { dateTimeLabel, formatMinutes, proficiencyLabel } from '../features/workspace/display'
@@ -47,6 +48,7 @@ export default function SkillDetail() {
           <dl className="skill-facts"><dt>Priority</dt><dd className="priority-label">{tracked.priority}</dd><dt>Learning objective</dt><dd>{tracked.objective || 'No objective recorded'}</dd>
             {tracked.notes && <><dt>Notes</dt><dd>{tracked.notes}</dd></>}</dl>
           <Link className="text-link" to={'/practice?skill=' + tracked.id + '#history'}>View practice history</Link>
+          {!tracked.is_archived && <LearningSummary mode="skill" skill={tracked.id} />}
         </Panel>
         <EvidencePanel key={tracked.id} tracked={tracked} />
         <AssessmentHistory track={tracked.id} chart />
