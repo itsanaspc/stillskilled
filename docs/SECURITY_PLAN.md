@@ -26,9 +26,15 @@ Registration returns a conflict for an unavailable email, allowing an observer t
 
 The built-in limits cover application attempts. A future ingress should supply a trusted client address and add upstream abuse controls. Never accept a forwarded-client header from an untrusted request. Clean up expired rate windows and sessions on a regular schedule if the service is operated continuously.
 
+## Phase 4 assessment controls
+
+- Session authentication and CSRF cover assessment mutations. Owner-scoped queries cover the tracked skill, attempt, result and schedule. Catalogue routes expose current published versions. In-progress responses omit rubrics, answer keys and explanations.
+- Starts, saves and submissions are rate-limited per account. The server controls expiry. Row locks serialize grading, and the grade, evidence and schedule update share a transaction.
+- PostgreSQL protects published snapshots and assessment evidence provenance at the database boundary. Platform admin authoring is restricted to authorized staff. [Assessment security](ASSESSMENT_SECURITY.md) · [Validation plan](ASSESSMENT_VALIDATION_PLAN.md)
+
 ## Future controls
 
 - Establish account recovery, email verification, delivery abuse protections and admin MFA.
 - Authorize organisation operations through membership and explicit object scope. Cover boundaries with integration tests.
-- Move assessment items and grading to the protected API before accepting real competency claims.
+- Evaluate question validity and define appeals, correction and review policies before using assessments in consequential decisions.
 - Define data retention, exports, deletion, consent, audit events and backup practices before wider deployment.

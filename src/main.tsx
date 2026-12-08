@@ -1,6 +1,6 @@
 import { StrictMode, Suspense, lazy, useEffect } from 'react'
 import { createRoot } from 'react-dom/client'
-import { BrowserRouter, Link, Route, Routes, useLocation, useNavigationType } from 'react-router'
+import { BrowserRouter, Link, Navigate, Route, Routes, useLocation, useNavigationType, useParams } from 'react-router'
 import { DemoProvider } from './context/DemoContext'
 import { brandCopy } from './config/brandCopy'
 import { AuthProvider } from './context/AuthContext'
@@ -17,6 +17,10 @@ const Skills = lazy(() => import('./pages/Skills'))
 const SkillDetail = lazy(() => import('./pages/SkillDetail'))
 const Assessments = lazy(() => import('./pages/Assessments'))
 const AssessmentRun = lazy(() => import('./pages/AssessmentRun'))
+const DemoAssessments = lazy(() => import('./pages/DemoAssessments'))
+const LiveAssessment = lazy(() => import('./pages/LiveAssessment'))
+const LiveAssessmentRun = lazy(() => import('./pages/LiveAssessmentRun'))
+const LiveAssessmentResult = lazy(() => import('./pages/LiveAssessmentResult'))
 const Practice = lazy(() => import('./pages/Practice'))
 const Analytics = lazy(() => import('./pages/Analytics'))
 const Passport = lazy(() => import('./pages/Passport'))
@@ -45,6 +49,13 @@ function ScrollManager() {
   return null
 }
 
+function AssessmentRoute() {
+  const { id = '' } = useParams()
+  const { search } = useLocation()
+  if (/^[1-9]\d*$/.test(id)) return <LiveAssessment />
+  return <Navigate to={'/assessments/demo/' + encodeURIComponent(id) + search} replace />
+}
+
 function WorkspaceLayout() {
   const { state } = useAuth()
   if (state.status !== 'authenticated') return null
@@ -68,7 +79,11 @@ createRoot(document.getElementById('root')!).render(
             <Route path="skills" element={<Skills />} />
             <Route path="skills/:id" element={<SkillDetail />} />
             <Route path="assessments" element={<Assessments />} />
-            <Route path="assessments/:id" element={<AssessmentRun />} />
+            <Route path="assessments/:id" element={<AssessmentRoute />} />
+            <Route path="assessments/attempts/:id" element={<LiveAssessmentRun />} />
+            <Route path="assessments/attempts/:id/result" element={<LiveAssessmentResult />} />
+            <Route path="assessments/demo" element={<DemoAssessments />} />
+            <Route path="assessments/demo/:id" element={<AssessmentRun />} />
             <Route path="practice" element={<Practice />} />
             <Route path="analytics" element={<Analytics />} />
             <Route path="analytics/demo" element={<DemoAnalytics />} />

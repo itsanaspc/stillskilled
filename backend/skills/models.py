@@ -135,6 +135,13 @@ class CompetencyEvidence(models.Model):
         ASSESSMENT = "assessment", "Assessment"
 
     user_skill = models.ForeignKey(UserSkill, on_delete=models.CASCADE, related_name="evidence")
+    assessment_result = models.OneToOneField(
+        "assessments.AssessmentResult",
+        null=True,
+        blank=True,
+        on_delete=models.RESTRICT,
+        related_name="evidence",
+    )
     source = models.CharField(max_length=16, choices=Source.choices)
     value = models.PositiveSmallIntegerField()
     measured_at = models.DateTimeField()
@@ -151,6 +158,11 @@ class CompetencyEvidence(models.Model):
                 condition=Q(source="self_reported", value__range=(1, 5))
                 | Q(source="assessment", value__range=(0, 100)),
                 name="evidence_value_matches_source",
+            ),
+            models.CheckConstraint(
+                condition=Q(source="self_reported", assessment_result__isnull=True)
+                | Q(source="assessment", assessment_result__isnull=False),
+                name="evidence_requires_assessment_result",
             ),
         ]
 

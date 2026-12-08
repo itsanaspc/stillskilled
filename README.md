@@ -4,9 +4,9 @@
 
 **StillSkilled – Intelligent Skill Retention and Competency Management Platform**
 
-Track professional skills, log your practice, and document self-reported proficiency and competency evidence. Django sessions protect the PostgreSQL-backed workspace. Sample assessments, simulated analytics, sample certifications, and the organisation preview use separate demo data.
+Track professional skills, log your practice, and measure performance with timed, server-graded assessments. Django sessions protect the PostgreSQL-backed workspace. Sample quizzes, simulated analytics, sample certifications, and the organisation preview remain in separate demo views.
 
-Phase 3.5 introduces the StillSkilled identity. Use the existing database, role, Conda environment, and backend environment file when starting the renamed application.
+Phase 4 adds a versioned assessment bank, grading, linked evidence, and configurable reassessment. Use the existing database, role, Conda environment, and backend environment file.
 
 ## Set up on Windows 11
 
@@ -40,14 +40,15 @@ Enter the dedicated PostgreSQL password on the `DB_PASSWORD=` line in VS Code an
 
 ## Verify and run
 
-Run Django from the repository root with Conda active. The existing Phase 3 installation can start directly after the database check.
+Run Django from the repository root with Conda active. Both seed commands can be rerun safely.
 
 ```powershell
+python backend/manage.py migrate --noinput
+python backend/manage.py seed_skill_catalogue
+python backend/manage.py seed_assessments
 python backend/manage.py verify_database --require-schema
 python backend/manage.py runserver 127.0.0.1:8000
 ```
-
-For a fresh installation, run `python backend/manage.py migrate` and `python backend/manage.py seed_skill_catalogue` before verifying the schema and starting Django.
 
 In another terminal, start the frontend.
 
@@ -75,7 +76,9 @@ npm.cmd test
 
 The Django and browser test suites select isolated SQLite settings explicitly. The browser test runner manages loopback servers on ports 8090 and 5190, with a scratch SQLite file under `.qa/`. Set `SKILLEXPIRY_TEST_PYTHON` to the full Conda Python path if needed, or activate the Conda environment first. To use an installed Chrome, set `$env:SKILLEXPIRY_TEST_BROWSER_CHANNEL = 'chrome'` before `npm.cmd test`. Run the browser suite against a built frontend by setting `$env:SKILLEXPIRY_TEST_PREVIEW = '1'` after the build.
 
-Skills and practice persist across browser sessions for the same account. **Dashboard** and **Analytics** report actual practice activity. The **Competency Passport** shows recorded evidence, and demonstrated competency is unavailable until assessment evidence exists. The local demo reset applies to browser examples and leaves database records intact. Password recovery and email verification are unavailable in this milestone.
+For the controlled PostgreSQL assessment smoke test, run `python tests/postgres_assessment_smoke.py` after migrating and seeding. It uses the existing development database, checks concurrent submission and database guards, then removes its two synthetic accounts and their records.
+
+Skills, practice, saved answers, and results persist for the same account. Add Python under **My Skills**, then select a published assessment under **Assessments**. **Dashboard**, **Analytics**, **Skill Detail**, and **Competency Passport** show the corresponding recorded performance. The local demo reset applies to browser examples and leaves database records intact. Password recovery and email verification remain unavailable.
 
 ## Documentation
 
@@ -92,6 +95,11 @@ Skills and practice persist across browser sessions for the same account. **Dash
 - [Skill management](docs/SKILL_MANAGEMENT.md)
 - [Practice tracking](docs/PRACTICE_TRACKING.md)
 - [Competency evidence](docs/COMPETENCY_EVIDENCE.md)
+- [Assessment engine](docs/ASSESSMENT_ENGINE.md)
+- [Question bank](docs/QUESTION_BANK.md)
+- [Grading engine](docs/GRADING_ENGINE.md)
+- [Assessment security](docs/ASSESSMENT_SECURITY.md)
+- [Assessment validation plan](docs/ASSESSMENT_VALIDATION_PLAN.md)
 - [Security plan](docs/SECURITY_PLAN.md)
 - [Development roadmap](docs/DEVELOPMENT_ROADMAP.md)
 - [AI strategy](docs/AI_STRATEGY.md)

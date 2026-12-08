@@ -23,4 +23,4 @@ The dashboard and analytics derive display values from the same skill, practice 
 
 ## Future API adapter
 
-Keep route components consuming the provider contract. Implement an adapter that translates typed actions to API requests and returns refreshed domain state. Apply incremental queries and pagination as real datasets grow. Server-side validation and useful HTTP error mapping belong in that adapter and API. Seed fixtures and assessment answer keys are local demonstration assets.
+Live workspace pages consume typed services using the same-origin API client. `assessmentApi.ts` handles the assessment catalogue, attempts, results and schedule. The attempt page loads saved responses and uses the server time with a monotonic browser countdown. The grading API owns the rubric and the actual submission deadline. Browser-local answer keys are confined to the existing simulated quizzes on the demo route.

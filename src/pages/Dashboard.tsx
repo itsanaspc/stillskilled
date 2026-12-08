@@ -2,6 +2,7 @@ import { Activity, Archive, Clock3, Layers3, Plus } from 'lucide-react'
 import { Link } from 'react-router'
 import { TrendChart } from '../components/Charts'
 import { Empty, Metric, PageHeader, Panel } from '../components/UI'
+import { ResultList } from '../features/assessments/AssessmentHistory'
 import { chartWeeks, dateTimeLabel, formatMinutes, proficiencyLabel } from '../features/workspace/display'
 import { QueryView } from '../features/workspace/WorkspaceUI'
 import { useAuth } from '../hooks/useAuth'
@@ -50,9 +51,19 @@ export default function Dashboard() {
             </div></li>)}</ul> : <Empty title="No unpractised active skills" />}
           </Panel>
         </div>
-        <Panel title="Demonstrated competency" action={<Link className="text-link" to="/assessments">Demo assessments</Link>}>
-          {summary.has_assessment_evidence ? <Link className="text-link" to="/passport">Review assessment evidence</Link> : <Empty title="Not yet assessed">Demonstrated competency requires assessment evidence.</Empty>}
-        </Panel>
+        <div className="dashboard-grid lower">
+          <Panel title="Demonstrated competency" description={summary.assessments.completed_count + ' completed assessments · ' + summary.assessments.not_assessed_count + ' active skills not yet assessed'}
+            action={<Link className="text-link" to="/assessments?tab=history">Assessment history</Link>}>
+            {summary.assessments.completed_count ? <ResultList results={summary.assessments.recent_results} />
+              : <Empty title="Not yet assessed"><Link className="text-link" to="/assessments">Browse assessments</Link></Empty>}
+          </Panel>
+          <Panel title="Upcoming reassessments" action={<Link className="text-link" to="/assessments?tab=upcoming">Manage schedule</Link>}>
+            {summary.assessments.upcoming.length ? <ul className="record-list">{summary.assessments.upcoming.map((entry) => <li key={entry.user_skill}><div>
+              <Link className="record-title" to={'/assessments?skill=' + entry.skill_id}>{entry.skill_name}</Link>
+              <small>Due {entry.recommended_for} · Every {entry.interval_days} days</small>
+            </div></li>)}</ul> : <Empty title="No reassessments scheduled" />}
+          </Panel>
+        </div>
       </>}
     </QueryView>
   </>

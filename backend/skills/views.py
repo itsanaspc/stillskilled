@@ -208,7 +208,9 @@ class EvidenceList(PrivateResponseMixin, generics.ListAPIView):
 
     def get_queryset(self):
         user_skill = get_object_or_404(owned_skills(self.request.user), pk=self.kwargs["pk"])
-        return CompetencyEvidence.objects.filter(user_skill=user_skill)
+        return CompetencyEvidence.objects.filter(user_skill=user_skill).select_related(
+            "assessment_result__attempt__assessment_version__assessment"
+        )
 
     def post(self, request, pk):
         scope = owned_skills(request.user)

@@ -6,7 +6,7 @@
 
 StillSkilled is an intelligent competency management platform designed to help individuals and organisations track professional skills, evaluate proficiency, identify potential skill deterioration and recommend timely practice to maintain competency.
 
-The current workspace supports skill tracking, practice logs, self-reported proficiency, and dated evidence. Predictive analytics, server-graded assessments, and operational organisation management are planned capabilities.
+The current workspace supports skill tracking, practice logs, self-reported proficiency, timed server-graded assessments and dated evidence. Predictive analytics and operational organisation management are planned capabilities.
 
 ## Phase 1 scope
 
@@ -29,4 +29,8 @@ The workspace starts with Python, Linux, SQL, Networking, Penetration testing, G
 
 Accounts, portfolios, practice records, and self-reported evidence persist in PostgreSQL. The system catalogue starts with 54 skills across nine categories. Users choose which entries to track or create private custom skills. Dashboard and analytics totals derive from the signed-in account's actual practice records.
 
-Self-reported levels and practice activity are independent from assessed competency. Demo quizzes, simulated analytics, sample certifications, and the organisation preview use separate browser-local records. Server-graded assessment evidence, email, notifications, and data sharing are future capabilities.
+## Phase 4 scope
+
+Members can complete timed assessments for tracked catalogue skills, review scored attempts and schedule reassessment. The dashboard, analytics, skill details and passport show account-specific results and provenance.
+
+Self-reported levels and practice activity are independent from recorded assessment performance. Assessment evidence links to the original result and rubric. Demo quizzes, simulated analytics, sample certifications, and the organisation preview use separate browser-local records. Email, notifications, and data sharing are future capabilities.

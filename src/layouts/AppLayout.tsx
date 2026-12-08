@@ -94,7 +94,7 @@ export function AppLayout() {
       <header className="topbar">
         <div className="topbar-start"><button ref={menuButton} className="icon-button mobile-menu" aria-label="Open navigation" aria-expanded={mobile} aria-controls="workspace-navigation" onClick={() => setMobile(true)}><Menu /></button>
           <span className="breadcrumb">Workspace <span>/</span> <strong>{current?.name ?? 'Demo'}</strong></span></div>
-        <div className="topbar-actions">{/^\/(assessments|organisation)(\/|$)|\/demo$/.test(pathname) && <span className="badge demo-badge">Simulated data</span>}<ThemeToggle /><Link to="/settings" aria-label="Profile settings" className="avatar">{initials || 'D'}</Link><SignOutButton /></div>
+        <div className="topbar-actions">{/^\/organisation(\/|$)|\/demo(\/|$)/.test(pathname) && <span className="badge demo-badge">Simulated data</span>}<ThemeToggle /><Link to="/settings" aria-label="Profile settings" className="avatar">{initials || 'D'}</Link><SignOutButton /></div>
       </header>
       <main id="main-content" className="workspace" tabIndex={-1}><Outlet /></main>
     </div>

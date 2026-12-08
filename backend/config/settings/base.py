@@ -20,6 +20,7 @@ INSTALLED_APPS = [
     "core.apps.CoreConfig",
     "skills",
     "practice",
+    "assessments",
 ]
 MIDDLEWARE = [
     "django.middleware.security.SecurityMiddleware",
@@ -82,6 +83,9 @@ AUTH_RATE_LIMITS = {
     "login_ip": (20, 900),
     "login_identity": (8, 900),
     "admin_ip": (10, 900),
+    "assessment_start": (15, 3600),
+    "assessment_submit": (25, 3600),
+    "assessment_responses": (240, 300),
 }
 LANGUAGE_CODE = "en-us"
 TIME_ZONE = "UTC"

@@ -5,6 +5,7 @@ from django.db.models.functions import TruncWeek
 from django.shortcuts import get_object_or_404
 from django.utils import timezone
 
+from assessments.selectors import assessment_dashboard
 from core.records import start_of_day
 from skills.models import CompetencyEvidence, Proficiency
 from skills.selectors import days_since, owned_skills, portfolio
@@ -116,4 +117,5 @@ def dashboard(user):
             user_skill__in=tracks,
             source=CompetencyEvidence.Source.ASSESSMENT,
         ).exists(),
+        "assessments": assessment_dashboard(user),
     }

@@ -3,6 +3,7 @@ import { Activity, Archive, ArchiveRestore, Clock3, Pencil, Target } from 'lucid
 import { Link, useParams } from 'react-router'
 import { Metric, PageHeader, Panel } from '../components/UI'
 import { EvidencePanel } from '../features/skills/EvidencePanel'
+import { AssessmentHistory } from '../features/assessments/AssessmentHistory'
 import { EditCustomDialog, EditPortfolioDialog } from '../features/skills/SkillEditor'
 import { dateTimeLabel, formatMinutes, proficiencyLabel } from '../features/workspace/display'
 import { ConfirmAction, QueryView } from '../features/workspace/WorkspaceUI'
@@ -47,6 +48,7 @@ export default function SkillDetail() {
           <Link className="text-link" to={'/practice?skill=' + tracked.id + '#history'}>View practice history</Link>
         </Panel>
         <EvidencePanel key={tracked.id} tracked={tracked} />
+        <AssessmentHistory track={tracked.id} chart />
         {dialog === 'profile' && <EditPortfolioDialog tracked={tracked} onClose={() => setDialog(undefined)} onSave={() => saved('Skill updated.')} />}
         {dialog === 'custom' && <EditCustomDialog skill={tracked.skill} onClose={() => setDialog(undefined)} onSave={() => saved('Private skill updated.')} />}
         {dialog === 'archive' && <ConfirmAction title={tracked.is_archived ? 'Restore this skill?' : 'Archive this skill?'}

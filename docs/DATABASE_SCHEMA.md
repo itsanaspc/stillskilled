@@ -21,6 +21,21 @@ The application lowercases and trims emails. A functional unique index on `LOWER
 
 Phase 3 adds two partial unique indexes for system and private skill names and a unique account-to-skill relation. Checks enforce the source/owner pairing, portfolio priority and proficiency, practice ranges and activity type, and the evidence value range for each source. Composite indexes cover catalogue category and activation, portfolio account/status/add date, and practice/evidence per skill and event timestamp. Existing tables and account records are preserved by the additive migrations.
 
+## Phase 4 assessment schema
+
+| Table | Responsibility and integrity |
+| --- | --- |
+| `assessments_assessment`, `assessments_assessmentversion` | Catalogue skill and stable identity with numbered versions and one published version at a time. PostgreSQL protects published snapshots and metadata. |
+| `assessments_question`, `assessments_questionversion`, `assessments_questionoption` | Stable bank identity, numbered content and rubrics, and ordered options. |
+| `assessments_assessmentitem` | Ordered link between an assessment version and a question version, with unique placement and membership. |
+| `assessments_assessmentattempt` | Account, tracked skill, pinned version, status and timestamps. Checks enforce the time range and status/timestamp pairing. A partial unique constraint permits one in-progress attempt per track. |
+| `assessments_assessmentresponse` | One answer, marks and feedback per question version per attempt. |
+| `assessments_assessmentresult` | One grade per attempt, bounded marks and percentages, grader identity and completion timestamp. |
+| `assessments_assessmentschedule` | One interval preference per tracked skill with interval and enabled/date checks. |
+| `skills_competencyevidence.assessment_result_id` | Unique protected FK required for assessment evidence and excluded from self-reports. A PostgreSQL trigger checks the result's tracked skill, value and date. |
+
+The migration graph adds `assessments.0001_initial`, `skills.0002_competencyevidence_assessment_result_and_more` and `assessments.0002_postgresql_guards`. The last migration installs triggers on PostgreSQL. Indexes support history, attempt status, and schedule date queries.
+
 ## PostgreSQL verification
 
 Run these commands from the backend directory with the Conda environment active and credentials configured.
@@ -29,9 +44,11 @@ Run these commands from the backend directory with the Conda environment active 
 python manage.py verify_database
 python manage.py migrate
 python manage.py seed_skill_catalogue
+python manage.py seed_assessments
 python manage.py verify_database --require-schema
 python manage.py showmigrations
 python manage.py makemigrations --check --dry-run
+python manage.py migrate --check
 ```
 
 The verification command checks the dedicated database, role, non-superuser status, listener port, schema permissions and, when requested, user indexes. Migrations create the application tables and indexes in the existing schema. Expired authentication counters can be removed with `python manage.py prune_auth_windows`. Django provides `python manage.py clearsessions` for expired sessions.

@@ -16,11 +16,16 @@ Adds the shared catalogue, private skills, tracked portfolio, practice history a
 
 Updates the product name, logo, interface copy, metadata, and documentation. The existing database, account sessions, and local demo data retain their original technical identifiers.
 
-## Recommended Phase 4 · Server-graded assessments
+## Phase 4 · Practical assessments and competency verification
 
-1. Establish a versioned question bank and assessment-attempt model with explicit ownership and scoring rules.
-2. Score attempts on the server and create assessment evidence linked to the attempt and rubric version.
-3. Build account-safe assessment history and tested provenance and correction workflows.
-4. Define retention, export, and deletion rules before collecting wider competency evidence.
+Adds a versioned starter question bank, server-timed attempts, deterministic grading, scope-limited competency evidence, assessment history and configurable reassessment. Assessment validity, retention and correction workflows need further review before higher-stakes use.
+
+## Phase 5 · Skill decay intelligence
+
+Collect repeated, comparable assessment observations. Define a validated retention outcome, then assess transparent baselines with time-based holdouts, uncertainty and abstention when evidence is sparse. Keep recorded practice, self-report, measured results and any estimated retention distinct.
+
+## Phase 6 · AI and machine learning
+
+Evaluate model-based estimates only against reviewed Phase 5 baselines. Any generated assessment content requires human review, versioned rubrics, and separate validation before publication. Isolated practical execution requires a separate security design and review.
 
 Organisation support, notifications, predictive analytics, payments and deployment belong to later milestones.

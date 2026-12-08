@@ -71,6 +71,9 @@ try {
   const seed = spawnSync(python, ['manage.py', 'seed_skill_catalogue', settings], backendOptions)
   if (seed.error) throw seed.error
   if (seed.status !== 0) throw new Error('Isolated test catalogue seed failed')
+  const assessmentSeed = spawnSync(python, ['manage.py', 'seed_assessments', settings], backendOptions)
+  if (assessmentSeed.error) throw assessmentSeed.error
+  if (assessmentSeed.status !== 0) throw new Error('Isolated assessment seed failed')
 
   const backend = launch(python, ['manage.py', 'runserver', host + ':' + backendPort, settings, '--noreload'], backendOptions)
   const frontend = launch(process.execPath, [
@@ -79,7 +82,9 @@ try {
   ], { env: { ...process.env, SKILLEXPIRY_API_TARGET: backendUrl } })
   await Promise.all([waitForHttp(backendUrl + '/api/v1/liveness/', backend), waitForHttp(frontendUrl, frontend)])
 
-  const tests = launch(process.execPath, [resolve('node_modules/@playwright/test/cli.js'), 'test', ...process.argv.slice(2)])
+  const tests = launch(process.execPath, [resolve('node_modules/@playwright/test/cli.js'), 'test', ...process.argv.slice(2)], {
+    env: { ...process.env, SKILLEXPIRY_TEST_DB: database },
+  })
   process.exitCode = await tests.completion
 } finally {
   stopProcesses()

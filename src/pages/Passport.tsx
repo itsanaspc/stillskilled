@@ -2,6 +2,7 @@ import { useState } from 'react'
 import { Link } from 'react-router'
 import { Empty, PageHeader, Panel } from '../components/UI'
 import { EvidencePanel } from '../features/skills/EvidencePanel'
+import { AssessmentHistory } from '../features/assessments/AssessmentHistory'
 import { proficiencyLabel } from '../features/workspace/display'
 import { Pager, QueryView } from '../features/workspace/WorkspaceUI'
 import { useWorkspaceQuery } from '../hooks/useWorkspaceQuery'
@@ -31,6 +32,6 @@ export default function Passport() {
         </> : <Empty title="No skills in your portfolio"><Link className="text-link" to="/skills">Add a skill</Link></Empty>)}
       </QueryView>
     </Panel>
-    {selected && <EvidencePanel key={selected.id} tracked={selected} />}
+    {selected && <><EvidencePanel key={selected.id} tracked={selected} /><AssessmentHistory key={selected.id} track={selected.id} /></>}
   </>
 }

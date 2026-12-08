@@ -257,6 +257,7 @@ progress::-moz-progress-bar { background: var(--green); }
 .form-stack { display: grid; gap: .7rem; }
 .form-stack label { display: grid; gap: .25rem; font-size: .875rem; font-weight: 650; }
 .form-stack > .button { justify-self: start; }
+.assessment-prompt { white-space: pre-wrap; overflow-wrap: anywhere; }
 .workspace-feedback { padding: .75rem 1rem; }
 .workspace-toolbar { margin-bottom: .75rem; }
 .workspace-pager { display: flex; justify-content: center; align-items: center; flex-wrap: wrap; gap: .6rem; padding: .7rem; }

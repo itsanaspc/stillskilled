@@ -1,5 +1,6 @@
 from rest_framework import serializers
 
+from assessments.serializers import result_summary
 from core.records import PastTimestampField, StrictFieldsMixin
 
 from .models import CompetencyEvidence, Skill, SkillCategory, UserSkill, normalize_name
@@ -84,9 +85,14 @@ class TrackSkillSerializer(PortfolioEditSerializer):
 
 
 class EvidenceSerializer(serializers.ModelSerializer):
+    assessment = serializers.SerializerMethodField()
+
     class Meta:
         model = CompetencyEvidence
-        fields = ("id", "source", "value", "measured_at", "notes", "created_at")
+        fields = ("id", "source", "value", "measured_at", "notes", "created_at", "assessment")
+
+    def get_assessment(self, evidence):
+        return result_summary(evidence.assessment_result) if evidence.assessment_result_id else None
 
 
 class ReportEvidenceSerializer(StrictFieldsMixin, serializers.Serializer):

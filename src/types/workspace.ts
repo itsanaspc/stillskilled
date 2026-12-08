@@ -1,3 +1,5 @@
+import type { AssessmentDashboard, AssessmentResult } from './assessment'
+
 export interface Page<T> {
   results: T[]
   count: number
@@ -73,6 +75,7 @@ export interface EvidenceRecord {
   value: number
   measured_at: string
   notes: string
+  assessment: AssessmentResult | null
 }
 
 export interface PracticeStats {
@@ -97,6 +100,7 @@ export interface PracticeSummary {
 }
 
 export interface WorkspaceDashboard extends PracticeSummary {
+  assessments: AssessmentDashboard
   active_count: number
   archived_count: number
   no_practice_count: number

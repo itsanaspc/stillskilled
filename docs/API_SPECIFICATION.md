@@ -56,3 +56,26 @@ Each route below requires an authenticated session. Send the masked CSRF token o
 - Evidence creation accepts `value` (1–5), `measured_at` (timezone-aware ISO 8601), and optional `notes`. The server fixes the source to `self_reported`.
 
 Successful creation returns 201, reads and edits return 200, and practice deletion returns 204. Validation errors return 400, authentication and CSRF failures return 403, foreign or missing detail objects return 404, and duplicate tracking or new records against archived skills return 409. The default portfolio and catalogue page size is 20 and the maximum is 100.
+## Phase 4 assessment API
+
+All paths below are relative to `/api/v1/`. The existing Django session and CSRF contract applies. Assessment list endpoints accept `page` and `page_size` and return `count`, `next`, `previous`, and `results`.
+
+| Method and path | Input and response |
+| --- | --- |
+| `GET assessments/` | Filter by catalogue `skill` ID and `difficulty` (`beginner`, `intermediate`, `advanced`). Returns published metadata and the caller's active `user_skill` ID when tracked. |
+| `GET assessments/{id}/` | Current published version metadata, scope, duration, threshold and active tracked skill ID. |
+| `POST assessments/{id}/start/` | `{ "user_skill": 42 }`. Returns a new attempt with 201 or resumes an existing attempt on the same assessment with 200. |
+| `GET me/assessment-attempts/` | Filter by `user_skill` and `status` (`in_progress`, `completed`, `expired`). Returns attempt summaries. |
+| `GET me/assessment-attempts/{id}/` | Attempt timestamps, effective status and server time. An open attempt includes participant-safe questions and saved answers. |
+| `PATCH me/assessment-attempts/{id}/responses/` | `{ "responses": [{ "question_id": 12, "answer": 34 }] }`. Saves only supplied answers and returns the current attempt. |
+| `POST me/assessment-attempts/{id}/submit/` | Same payload shape. Use an empty array to submit the saved state. Returns the immutable result summary, including on repeated submission. |
+| `GET me/assessment-attempts/{id}/result/` | After completion, returns marks, percentage, pass outcome, scope, difficulty, grading method/version, completion time and question feedback with practice topics. |
+| `GET me/skills/{id}/assessment-history/` | Paginated result summaries for an owned tracked skill. |
+| `GET me/assessment-schedule/` | Paginated preferences for active tracked skills, including enabled state and recommended dates. |
+| `GET me/assessment-schedule/{track_id}/` | `{ "schedule": null }` before setup or the saved schedule in `schedule`. |
+| `PATCH me/assessment-schedule/{track_id}/` | `{ "interval_days": 30, "enabled": true }`. Accepts 14, 30, 60 or 90 days and returns the saved preference. |
+| `GET me/assessment-stats/` | `user_skill` optionally scopes completion statistics, the 30 most recent results, and per-skill aggregates. |
+
+`question_id` is the question version ID from the attempt. An answer is an option ID (including for true/false), an array of distinct option IDs, a short string, or `null` for clearing an answer. Format is checked against the question. Results and dashboards read the original published version. The existing dashboard adds an `assessments` summary. The existing evidence response adds an `assessment` field with origin metadata for assessment-derived entries. Evidence creation remains self-report only.
+
+The API returns 400 for invalid fields or answers, 403 for missing authentication or failing CSRF, 404 for unavailable assessments or unowned objects, 409 for expired attempts or conflicting state, and 429 for rate limits. An expired response includes `code: "attempt_expired"`.

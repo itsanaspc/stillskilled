@@ -17,7 +17,7 @@ function AssessmentFeedback({ quiz, result }: { quiz: Assessment; result: Result
         <div><strong>{item.prompt}</strong><p>Your answer: {item.options[answers[index]]}{!correct && ' · Correct answer: ' + item.options[item.answer]}</p><p>{item.explanation}</p></div>
       </li>
     })}</ol></Panel>
-    <div className="page-actions"><Link className="button primary" to="/assessments?tab=completed">View assessment history</Link><Link className="button secondary" to={'/assessments/' + quiz.id}>Retake assessment</Link></div>
+    <div className="page-actions"><Link className="button primary" to="/assessments/demo?tab=completed">View assessment history</Link><Link className="button secondary" to={'/assessments/demo/' + quiz.id}>Retake assessment</Link></div>
   </>
 }
 
@@ -35,7 +35,7 @@ function AssessmentForm({ quiz }: { quiz: Assessment }) {
     if (!answered) return
     if (!last) { setStep(step + 1); return }
     const state = await run({ type: 'completeAssessment', id: quiz.id, answers })
-    if (state) navigate('/assessments/' + quiz.id + '?result=' + state.results[0].id, { replace: true })
+    if (state) navigate('/assessments/demo/' + quiz.id + '?result=' + state.results[0].id, { replace: true })
   }
 
   return <>
@@ -76,7 +76,7 @@ export default function AssessmentRun() {
     view = <AssessmentForm quiz={quiz} key={quiz.id} />
   }
   return <>
-    <Link className="text-link back-link" to="/assessments">All assessments</Link>
+    <Link className="text-link back-link" to="/assessments/demo">All assessments</Link>
     {view}
   </>
 }

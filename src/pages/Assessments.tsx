@@ -1,67 +1,130 @@
 import { useState, type FormEvent } from 'react'
-import { CalendarDays, ClipboardCheck, Clock3 } from 'lucide-react'
 import { Link, useSearchParams } from 'react-router'
-import { DemoNote, Dialog, Empty, FormError, PageHeader, Panel } from '../components/UI'
-import { assessments } from '../data/assessments'
-import { descendingDate } from '../features/competency/metrics'
-import { useDemo, useDemoAction } from '../hooks/useDemo'
-import type { Assessment } from '../types/domain'
-import { dateKey, formatDate, shiftDate } from '../utils/dates'
+import { ClipboardCheck, Clock3 } from 'lucide-react'
+import { Empty, FormError, PageHeader, Panel } from '../components/UI'
+import { Pager, QueryView, useWorkspaceMutation } from '../features/workspace/WorkspaceUI'
+import { useWorkspaceQuery } from '../hooks/useWorkspaceQuery'
+import { assessmentApi, assessmentPath } from '../services/assessmentApi'
+import { getAllWorkspacePages, workspacePath } from '../services/workspaceApi'
+import type { AssessmentAttempt, AssessmentDefinition, AssessmentSchedule } from '../types/assessment'
+import type { Page, TrackedSkill } from '../types/workspace'
 
-const tabs = ['available', 'upcoming', 'completed'] as const
+const modes = ['available', 'history', 'upcoming'] as const
 
-function Schedule({ quiz, onClose, onSave }: { quiz: Assessment; onClose(): void; onSave(): void }) {
-  const { state } = useDemo()
-  const [date, setDate] = useState(state.scheduled.find((entry) => entry.assessmentId === quiz.id && entry.date >= dateKey())?.date ?? shiftDate(1))
-  const { run, error, pending } = useDemoAction()
+function Available({ initialSkill }: { initialSkill: string }) {
+  const [skill, setSkill] = useState(initialSkill)
+  const [difficulty, setDifficulty] = useState('')
+  const [page, setPage] = useState(1)
+  const query = useWorkspaceQuery<Page<AssessmentDefinition>>(assessmentPath.catalogue({ skill, difficulty, page }))
+  const options = useWorkspaceQuery<AssessmentDefinition[]>(assessmentPath.catalogue(), getAllWorkspacePages<AssessmentDefinition>)
+  const skills = new Map(options.data?.map((item) => [item.skill_id, item.scope]))
+  return <Panel title="Available assessments" description="Choose an assessment for an active tracked skill.">
+    <div className="table-toolbar">
+      <select aria-label="Assessment skill" value={skill} onChange={(event) => { setSkill(event.target.value); setPage(1) }}><option value="">All skills</option>
+        {[...skills].map(([id, name]) => <option key={id} value={id}>{name}</option>)}
+      </select>
+      <select aria-label="Assessment difficulty" value={difficulty} onChange={(event) => { setDifficulty(event.target.value); setPage(1) }}>
+        <option value="">All difficulties</option><option value="beginner">Beginner</option><option value="intermediate">Intermediate</option><option value="advanced">Advanced</option>
+      </select>
+    </div>
+    {options.error && <QueryView query={options}>{null}</QueryView>}
+    <QueryView query={query}>
+      {query.data?.results.length ? <>
+        <div className="card-grid">{query.data.results.map((item) => <article className="quiz-card exercise-card" key={item.id}>
+          <div className="card-top"><ClipboardCheck size={19} /><span className="badge neutral priority-label">{item.difficulty}</span></div>
+          <h3>{item.title}</h3><p>{item.scope} · {item.question_count} questions</p>
+          <small><Clock3 size={14} /> {item.duration_minutes} min</small>
+          <div className="card-bottom"><Link className={'button ' + (item.user_skill ? 'primary' : 'secondary') + ' compact'} to={'/assessments/' + item.id}>View assessment</Link></div>
+        </article>)}</div>
+        <Pager result={query.data} page={page} onPage={setPage} />
+      </> : <Empty title="No published assessments match" />}
+    </QueryView>
+  </Panel>
+}
 
-  async function submit(event: FormEvent<HTMLFormElement>) {
+function Attempts() {
+  const [status, setStatus] = useState('')
+  const [page, setPage] = useState(1)
+  const query = useWorkspaceQuery<Page<AssessmentAttempt>>(assessmentPath.attempts({ status, page }))
+  return <Panel title="Assessment history" action={<select aria-label="Attempt status" value={status} onChange={(event) => { setStatus(event.target.value); setPage(1) }}>
+    <option value="">All attempts</option><option value="in_progress">In progress</option><option value="completed">Completed</option><option value="expired">Expired</option>
+  </select>}>
+    <QueryView query={query}>
+      {query.data?.results.length ? <>
+        <ul className="record-list">{query.data.results.map((attempt) => <li key={attempt.id}><div>
+          <strong>{attempt.assessment.title}</strong>
+          <small>{new Date(attempt.started_at).toLocaleString()} · Version {attempt.assessment.version}</small>
+        </div>
+          {attempt.status === 'completed' ? <Link className="text-link" to={'/assessments/attempts/' + attempt.id + '/result'}>View result</Link>
+            : attempt.status === 'in_progress' ? <Link className="text-link" to={'/assessments/attempts/' + attempt.id}>Resume attempt</Link>
+              : <span className="badge neutral">Expired</span>}
+        </li>)}</ul>
+        <Pager result={query.data} page={page} onPage={setPage} />
+      </> : <Empty title="No attempts to show" />}
+    </QueryView>
+  </Panel>
+}
+
+function Schedule() {
+  const [page, setPage] = useState(1)
+  const [track, setTrack] = useState('')
+  const [notice, setNotice] = useState('')
+  const mutation = useWorkspaceMutation()
+  const query = useWorkspaceQuery<Page<AssessmentSchedule>>(assessmentPath.schedule(page))
+  const tracks = useWorkspaceQuery<TrackedSkill[]>(workspacePath.portfolio(), getAllWorkspacePages<TrackedSkill>)
+  const entries = query.data?.results ?? []
+  const preference = useWorkspaceQuery<{ schedule: AssessmentSchedule | null }>(track ? assessmentPath.scheduleDetail(track) : null)
+  const selected = preference.data?.schedule
+  function submit(event: FormEvent<HTMLFormElement>) {
     event.preventDefault()
-    if (await run({ type: 'scheduleAssessment', id: quiz.id, date })) onSave()
+    const fields = new FormData(event.currentTarget)
+    void mutation.run(() => assessmentApi.schedule(Number(track), Number(fields.get('interval')), fields.has('enabled')), () => {
+      setNotice('Reassessment preferences saved.')
+      setPage(1)
+      query.reload()
+      preference.reload()
+    })
   }
-
-  return <Dialog title="Schedule assessment" onClose={onClose}><form onSubmit={submit} className="form-stack">
-    <p>{quiz.title} · About {quiz.minutes} minutes</p>
-    <label>Assessment date<input type="date" min={dateKey()} required value={date} onChange={(event) => setDate(event.target.value)} /></label>
-    <FormError error={error} /><div className="dialog-actions"><button type="button" className="button secondary" onClick={onClose}>Cancel</button><button className="button primary" disabled={pending}>Save schedule</button></div>
-  </form></Dialog>
+  return <Panel title="Upcoming reassessments" description="Choose a fixed interval for each skill.">
+    <QueryView query={tracks}>
+      {tracks.data?.length ? <form className="form-stack" onSubmit={submit}>
+        <label>Tracked skill<select aria-label="Reassessment skill" required value={track} onChange={(event) => { setTrack(event.target.value); setNotice('') }}>
+          <option value="" disabled>Choose a tracked skill</option>
+          {tracks.data.map((item) => <option key={item.id} value={item.id}>{item.skill.name}</option>)}
+        </select></label>
+        <QueryView query={preference}><div key={track + '|' + selected?.interval_days + '|' + selected?.status} className="form-stack">
+          <label>Preferred interval<select aria-label="Preferred interval" name="interval" defaultValue={selected?.interval_days ?? 30}>
+            {[14, 30, 60, 90].map((days) => <option key={days} value={days}>{days} days</option>)}
+          </select></label>
+          <label className="switch-row"><span>Enable reassessment</span><input type="checkbox" name="enabled" defaultChecked={selected?.status !== 'disabled'} /></label>
+        </div></QueryView>
+        <FormError error={mutation.error} />
+        {notice && <p role="status" className="success-note">{notice}</p>}
+        <button className="button primary" disabled={!track || !preference.data || mutation.pending}>Save schedule</button>
+      </form> : <Empty title="Add an active skill to schedule reassessment" />}
+    </QueryView>
+    <QueryView query={query}>
+      {entries.length ? <>
+        <ul className="record-list">{entries.map((item) => <li key={item.user_skill}><div>
+          <strong>{item.skill_name}</strong><small>{item.recommended_for ? 'Due ' + item.recommended_for : 'Disabled'} · Every {item.interval_days} days</small>
+        </div><Link className="text-link" to={'/assessments?skill=' + item.skill_id}>View options</Link></li>)}</ul>
+        {query.data && <Pager result={query.data} page={page} onPage={setPage} />}
+      </> : <Empty title="No reassessments scheduled" />}
+    </QueryView>
+  </Panel>
 }
 
 export default function Assessments() {
-  const { state } = useDemo()
-  const [params, setParams] = useSearchParams()
-  const [selected, setSelected] = useState<Assessment>()
-  const [visible, setVisible] = useState(10)
-  const [status, setStatus] = useState('')
-  const tab = tabs.find((item) => item === params.get('tab')) ?? tabs[0]
-  const upcoming = [...state.scheduled].sort((a, b) => a.date.localeCompare(b.date)).flatMap((item) => {
-    const quiz = assessments.find((entry) => entry.id === item.assessmentId)
-    return quiz ? [{ ...item, quiz }] : []
-  })
-  const completed = [...state.results].sort(descendingDate)
-
+  const [params] = useSearchParams()
+  const tab = modes.find((mode) => mode === params.get('tab')) ?? 'available'
+  const initialSkill = params.get('skill') ?? ''
   return <>
-    <PageHeader title="Assessments" description="Take short checks, schedule a session and review your assessment evidence." />
-    <DemoNote>These demo assessments illustrate the workflow. Scores are visible in your workspace and competency passport as simulated evidence.</DemoNote>
-    <div className="segmented" aria-label="Assessment views">{tabs.map((item) => <Link key={item} to={item === 'available' ? '/assessments' : '/assessments?tab=' + item} aria-current={tab === item ? 'page' : undefined} onClick={() => setVisible(10)}>{item}</Link>)}</div>
-    {status && <p role="status" className="success-note">{status}</p>}
-    {tab === 'available' && <div className="card-grid standalone">{assessments.map((quiz) => {
-      const tracked = state.skills.find((skill) => skill.id === quiz.skillId)
-      return <article className="panel quiz-card" key={quiz.id}>
-        <div className="card-top"><span className="record-icon"><ClipboardCheck size={20} /></span><span className="badge neutral">{quiz.difficulty}</span></div>
-        <h2>{quiz.title}</h2><p>{tracked?.name ?? 'Skill required'} · {quiz.questions.length} questions</p><small><Clock3 size={15} /> About {quiz.minutes} min</small>
-        <div className="card-bottom">{tracked ? <><button className="button secondary compact" onClick={() => setSelected(quiz)}>Schedule</button><Link className="button primary compact" to={'/assessments/' + quiz.id}>Start assessment</Link></> : <Link className="button secondary compact" to="/skills">Manage tracked skills</Link>}</div>
-      </article>
-    })}</div>}
-    {tab === 'upcoming' && <Panel title="Scheduled assessments" description="Past dates stay visible so you can reschedule them">
-      {upcoming.length ? <ul className="record-list">{upcoming.map(({ quiz, date }) => <li key={quiz.id}><span className="record-icon"><CalendarDays size={17} /></span><div><Link className="record-title" to={'/assessments/' + quiz.id}>{quiz.title}</Link><small>{formatDate(date)} · {quiz.difficulty} · {quiz.minutes} min{date < dateKey() ? ' · Past due' : ''}</small></div><button className="button secondary compact" onClick={() => setSelected(quiz)}>Reschedule</button></li>)}</ul> : <Empty title="No assessments scheduled"><Link className="text-link" to="/assessments">Find an assessment</Link></Empty>}
-    </Panel>}
-    {tab === 'completed' && <Panel title="Completed assessments" description="Sample assessment history and your demo attempts">
-      {completed.length ? <><ul className="record-list">{completed.slice(0, visible).map((entry) => <li key={entry.id}><span className="record-icon"><ClipboardCheck size={17} /></span><div>
-        {entry.answers ? <Link className="record-title" to={'/assessments/' + entry.assessmentId + '?result=' + entry.id}>{entry.title}</Link> : <strong>{entry.title}</strong>}
-        <small>{formatDate(entry.date)} · Simulated</small></div><strong>{entry.score}%</strong></li>)}</ul>
-        {visible < completed.length && <button className="button secondary compact" onClick={() => setVisible(visible + 10)}>Show more results</button>}</> : <Empty title="No completed assessments" />}
-    </Panel>}
-    {selected && <Schedule quiz={selected} onClose={() => setSelected(undefined)} onSave={() => { setSelected(undefined); setParams({ tab: 'upcoming' }); setStatus('Assessment scheduled.') }} />}
+    <PageHeader title="Assessments" description="Take timed, server-graded skill checks and review your results."
+      action={<Link className="button secondary" to="/assessments/demo">Demo assessments</Link>} />
+    <nav className="segmented" aria-label="Assessment views">{modes.map((mode) => <Link key={mode} to={mode === 'available' ? '/assessments' : '/assessments?tab=' + mode}
+      aria-current={tab === mode ? 'page' : undefined}>{mode}</Link>)}</nav>
+    {tab === 'available' && <Available key={initialSkill} initialSkill={initialSkill} />}
+    {tab === 'history' && <Attempts />}
+    {tab === 'upcoming' && <Schedule />}
   </>
 }

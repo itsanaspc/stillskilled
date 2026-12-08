@@ -1,15 +1,12 @@
 # Competency evidence
 
-StillSkilled stores three distinct kinds of competency information.
-
 | Record | Meaning |
 | --- | --- |
-| Portfolio proficiency | An editable personal rating on a five-level scale |
-| Practice history | Activity reported for a tracked skill |
-| Evidence entry | A dated observation with a fixed source and optional notes |
+| Portfolio proficiency | An editable self-reported rating on a five-level scale |
+| Practice history | Activity reported by the member for a tracked skill |
+| Self-reported evidence | A dated level from 1 to 5, independent of the current portfolio rating |
+| Assessment evidence | A rounded percentage observation from a specific server-graded assessment result |
 
-Users can record self-reported evidence with a level from 1 to 5. This creates a new dated record while keeping the current portfolio rating independent. The API determines the source from the operation. It rejects client fields for source, owner, verification, or linked skill, and provides no update or delete endpoint for evidence. Administrators can inspect records in a view-only listing.
+The assessment grade and evidence are created atomically. Each assessment evidence row has a unique, protected link to its originating result. That result points to its attempt, tracked skill, and immutable version and includes the grader version. PostgreSQL checks the evidence track, value, and measurement date against the result and protects the row from updates. Passport shows the assessment title, scope, date, difficulty, method and recorded performance. An empty portfolio or skill shows **Not yet assessed** until eligible results exist.
 
-The database reserves an assessment source with a value range of 0–100 for later server-generated grades. Phase 3 provides no path for users to submit grades or convert self-reports into verified evidence. Assessments currently available in the demo remain browser-local and are labelled simulated. A real workspace without assessment evidence shows **Not yet assessed**.
-
-The next assessment phase should link evidence to a trusted assessment attempt, versioned rubric, and grading decision. Provenance and any correction policy should be designed before grades are presented as demonstrated competency.
+Members can create dated self-reports. The evidence API determines the source from the operation, rejects client fields for source, owner and provenance, and provides no evidence update or delete endpoint. Administrators can inspect evidence records in a view-only listing. Demo data remains in its own browser-local workspace. Phase 4 evidence documents assessment performance within a defined internal scope. Comprehensive competency, qualification, accreditation and future retention require distinct claims and validation.

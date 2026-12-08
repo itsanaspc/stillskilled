@@ -1,4 +1,5 @@
 import { useState, type FormEvent } from 'react'
+import { Link } from 'react-router'
 import { Dialog, Empty, FormError, Panel } from '../../components/UI'
 import { useWorkspaceQuery } from '../../hooks/useWorkspaceQuery'
 import { workspaceApi, workspacePath } from '../../services/workspaceApi'
@@ -43,7 +44,10 @@ export function EvidencePanel({ tracked }: { tracked: TrackedSkill }) {
     <QueryView query={evidence}>
       {evidence.data && (evidence.data.results.length ? <>
         <ul className="record-list">{evidence.data.results.map((item) => <li key={item.id}>
-          <div><strong>{item.source === 'self_reported' ? proficiencyLevels[item.value as Level] : item.value + '% assessment score'}</strong>
+          <div>{item.assessment ? <>
+            <Link className="record-title" to={'/assessments/attempts/' + item.assessment.attempt_id + '/result'}>{item.assessment.assessment.title} · {item.assessment.percentage}%</Link>
+            <small className="priority-label">{item.assessment.assessment.scope} · {item.assessment.assessment.difficulty} · Deterministic v{item.assessment.grading_version}</small>
+          </> : <strong>{proficiencyLevels[item.value as Level]}</strong>}
             <small>{dateTimeLabel(item.measured_at)}</small>{item.notes && <p className="field-hint">{item.notes}</p>}</div>
           <span className="badge neutral">{item.source === 'self_reported' ? 'Self-reported' : 'Assessment evidence'}</span>
         </li>)}</ul>
