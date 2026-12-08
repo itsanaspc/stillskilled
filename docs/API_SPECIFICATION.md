@@ -69,6 +69,7 @@ All paths below are relative to `/api/v1/`. The existing Django session and CSRF
 | `GET me/assessment-attempts/{id}/` | Attempt timestamps, effective status and server time. An open attempt includes participant-safe questions and saved answers. |
 | `PATCH me/assessment-attempts/{id}/responses/` | `{ "responses": [{ "question_id": 12, "answer": 34 }] }`. Saves only supplied answers and returns the current attempt. |
 | `POST me/assessment-attempts/{id}/submit/` | Same payload shape. Use an empty array to submit the saved state. Returns the immutable result summary, including on repeated submission. |
+| `GET me/assessment-attempts/{id}/exposure/` | Owner-only question identities and versions, assignment count, topic tags and count assigned in earlier attempts. Contains no answers or rules. |
 | `GET me/assessment-attempts/{id}/result/` | After completion, returns marks, percentage, pass outcome, scope, difficulty, grading method/version, completion time and question feedback with practice topics. |
 | `GET me/skills/{id}/assessment-history/` | Paginated result summaries for an owned tracked skill. |
 | `GET me/assessment-schedule/` | Paginated preferences for active tracked skills, including enabled state and recommended dates. |
@@ -94,3 +95,9 @@ All routes below are read-only and require an authenticated session. The prefix 
 | `GET me/skills/{id}/retention/forecast/` | Estimated 7-, 30- and 90-day indices, threshold crossing dates and assumptions. |
 
 The track ID refers to a user's tracked skill, while `catalogue_skill` identifies its skill in the catalogue. Estimated `index` uses a 0–100 scale. The measured percentage is `baseline.score` with distinct result provenance. An insufficient estimate returns `index: null`, `risk: "unknown"`, `quality: "insufficient"`, no baseline, and empty forecast arrays. Archived tracks retain visible history and have no current estimate. Private responses return 403 without a session, 404 for a foreign or missing tracked ID, and 400 for malformed filters. There are no API mutations for this feature.
+
+## Phase 6.1 consent and catalogue
+
+`GET assessments/` also accepts `subject` and `topic` with exact labels from the catalogue. Responses include `subject`, `form_group`, `topics` and `learning_objectives`. Legacy forms can have empty metadata. Exposure counts questions assigned in an attempt, including questions assigned in earlier started attempts.
+
+`GET me/research-consent/` returns the caller's `participating`, current `policy_version`, `recorded_policy_version` and `recorded_at`. The last two are null before a decision. `PATCH me/research-consent/` accepts only a JSON boolean `participating` and the current `policy_version`. Session authentication, CSRF and ownership checks apply. There is no participant-level readiness or export API.

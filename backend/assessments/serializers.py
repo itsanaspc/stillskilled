@@ -28,6 +28,8 @@ class ScheduleInput(StrictFieldsMixin, serializers.Serializer):
 class CatalogueFilter(serializers.Serializer):
     skill = serializers.IntegerField(min_value=1, required=False)
     difficulty = serializers.ChoiceField(choices=Difficulty.values, required=False)
+    subject = serializers.CharField(max_length=80, required=False)
+    topic = serializers.CharField(max_length=80, required=False)
 
 
 class AttemptFilter(serializers.Serializer):
@@ -36,6 +38,7 @@ class AttemptFilter(serializers.Serializer):
 
 
 def assessment_data(version):
+    questions = version.snapshot["questions"]
     return {
         "id": version.assessment_id,
         "slug": version.assessment.slug,
@@ -47,7 +50,15 @@ def assessment_data(version):
         "difficulty": version.difficulty,
         "duration_minutes": version.duration_minutes,
         "passing_percentage": version.passing_percentage,
-        "question_count": len(version.snapshot["questions"]),
+        "question_count": len(questions),
+        "subject": version.subject,
+        "form_group": version.form_group,
+        "topics": sorted({row["topic"] for row in questions if row.get("topic")}),
+        "learning_objectives": list(
+            dict.fromkeys(
+                row["learning_objective"] for row in questions if row.get("learning_objective")
+            )
+        ),
     }
 
 

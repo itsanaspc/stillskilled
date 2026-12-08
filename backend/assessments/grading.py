@@ -16,9 +16,9 @@ def normalize_text(text, case_sensitive):
     return normalized if case_sensitive else normalized.casefold()
 
 
-def compile_question(question):
+def compile_question(question, *, options=None):
     kind = question.kind
-    options = list(question.options.all())
+    options = list(question.options.all()) if options is None else options
     if (
         not question.content.strip()
         or not question.explanation.strip()
@@ -40,6 +40,7 @@ def compile_question(question):
             or any(
                 not isinstance(value, str)
                 or len(value) > MAX_ANSWER_LENGTH
+                or any(char == "\x00" or "\ud800" <= char <= "\udfff" for char in value)
                 or not normalize_text(value, case_sensitive)
                 for value in accepted
             )
@@ -52,12 +53,17 @@ def compile_question(question):
             "case_sensitive": case_sensitive,
             "expected": [normalize_text(value, case_sensitive) for value in accepted],
         }
+        if len(set(rule["expected"])) != len(accepted):
+            raise ValidationError("Accepted answers must be distinct after normalization.")
     else:
         correct = [option.pk for option in options if option.is_correct]
         if (
             question.rubric
             or not 2 <= len(options) <= 10
-            or any(not option.content.strip() for option in options)
+            or any(
+                not option.content.strip() or len(option.content) > 400 or "\x00" in option.content
+                for option in options
+            )
             or len({normalize_text(option.content, False) for option in options}) != len(options)
         ):
             raise ValidationError(
@@ -90,6 +96,9 @@ def compile_question(question):
         "rule": rule,
         "explanation": question.explanation,
         "practice_topic": question.practice_topic,
+        "topic": question.topic,
+        "subtopic": question.subtopic,
+        "learning_objective": question.learning_objective,
     }
 
 

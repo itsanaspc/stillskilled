@@ -8,6 +8,8 @@ from django.utils.html import format_html
 from skills.admin import AuditAdmin
 from skills.models import Skill
 
+from .exposure import attempt_exposure
+from .grading import compile_question
 from .models import (
     Assessment,
     AssessmentAttempt,
@@ -62,7 +64,7 @@ class AssessmentItemInline(admin.TabularInline):
 @admin.register(AssessmentVersion)
 class AssessmentVersionAdmin(admin.ModelAdmin):
     list_display = ("title", "version", "status", "difficulty", "preview_link")
-    list_filter = ("status", "difficulty")
+    list_filter = ("status", "difficulty", "subject")
     search_fields = ("title", "assessment__slug")
     readonly_fields = ("status", "published_at")
     inlines = (AssessmentItemInline,)
@@ -125,6 +127,9 @@ class AssessmentVersionAdmin(admin.ModelAdmin):
 class QuestionAdmin(admin.ModelAdmin):
     search_fields = ("slug",)
 
+    def get_readonly_fields(self, request, obj=None):
+        return ("slug",) if obj else ()
+
     def has_delete_permission(self, request, obj=None):
         return False
 
@@ -142,11 +147,21 @@ class QuestionOptionInline(admin.TabularInline):
 
 @admin.register(QuestionVersion)
 class QuestionVersionAdmin(admin.ModelAdmin):
-    list_display = ("question", "version", "kind", "difficulty", "is_locked")
-    search_fields = ("question__slug", "content")
-    list_filter = ("kind", "difficulty", "is_locked")
-    readonly_fields = ("is_locked",)
+    list_display = ("question", "version", "topic", "kind", "difficulty", "is_locked")
+    search_fields = ("question__slug", "content", "topic")
+    list_filter = ("kind", "difficulty", "topic", "is_locked")
+    readonly_fields = ("is_locked", "validation_status")
     inlines = (QuestionOptionInline,)
+
+    @admin.display(description="Structural validation")
+    def validation_status(self, obj):
+        if obj is None or obj.pk is None:
+            return "Save the draft to check its grading structure."
+        try:
+            compile_question(obj)
+        except ValidationError as error:
+            return " ".join(error.messages)
+        return "Grading structure passed. Expert and empirical review are separate."
 
     def has_change_permission(self, request, obj=None):
         return super().has_change_permission(request, obj) and (obj is None or not obj.is_locked)
@@ -160,6 +175,15 @@ class AttemptAdmin(AuditAdmin):
     list_display = ("id", "user", "assessment_version", "status", "started_at", "expires_at")
     search_fields = ("user__email", "assessment_version__title")
     list_filter = ("status",)
+
+    def get_readonly_fields(self, request, obj=None):
+        fields = tuple(field.name for field in self.model._meta.concrete_fields)
+        return (*fields, "exposure")
+
+    @admin.display(description="Assigned question exposure")
+    def exposure(self, obj):
+        data = attempt_exposure(obj)
+        return f"{data['assigned_count']} assigned, {data['repeated_count']} seen in an earlier assigned form."
 
 
 @admin.register(AssessmentResult)

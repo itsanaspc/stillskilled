@@ -38,6 +38,12 @@ The built-in limits cover application attempts. A future ingress should supply a
 - Authorized platform administrators can add validated configuration versions. PostgreSQL protects historical configuration and snapshot inputs. Ordered row locks and a unique UTC-day key protect concurrent snapshot generation.
 - Retention indices are planning estimates. Profile evidence, measured assessment performance, practice and estimated retention remain separate.
 
+## Phase 6.1 research and bank controls
+
+- Published answers and grading rules remain on the server. PostgreSQL protects locked questions, their options and published membership. Vite development and preview deny direct reads of backend source and the private export folder.
+- Consent writes use session authentication, CSRF, the current policy and the caller's account. Research admin can review events and view aggregate counts. The API exposes neither export files nor participant-level readiness.
+- Explicit management commands write pseudonymized features and labels only to a new ignored export directory. Custodians check package integrity and consent invalidations before use. Withdrawals and erasure mark older copies for deletion. [Research consent](RESEARCH_CONSENT_POLICY.md) · [Dataset operations](DATASET_READINESS.md)
+
 ## Future controls
 
 - Establish account recovery, email verification, delivery abuse protections and admin MFA.

@@ -8,6 +8,7 @@ from core.api import PrivateResponseView
 from core.records import Conflict, WorkspacePagination
 from skills.selectors import owned_skills
 
+from .exposure import attempt_exposure
 from .grading import public_question
 from .models import AssessmentAttempt
 from .selectors import published_versions, results_for, schedules_for, statistics
@@ -66,6 +67,10 @@ class Catalogue(AssessmentAPIView):
             versions = versions.filter(assessment__skill_id=selection["skill"])
         if "difficulty" in selection:
             versions = versions.filter(difficulty=selection["difficulty"])
+        if "subject" in selection:
+            versions = versions.filter(subject=selection["subject"])
+        if "topic" in selection:
+            versions = versions.filter(items__question_version__topic=selection["topic"]).distinct()
         return self.page(versions, catalogue_item)
 
 
@@ -120,6 +125,14 @@ class Responses(AssessmentAPIView):
         limit(request.user, "assessment_responses")
         answers = validated(ResponsesInput, request.data)["responses"]
         return Response(attempt_view(save_responses(request.user, attempt_id, answers)))
+
+
+class Exposure(AssessmentAPIView):
+    def get(self, request, attempt_id):
+        attempt = get_object_or_404(
+            attempts_for(request.user).select_related("assessment_version"), pk=attempt_id
+        )
+        return Response(attempt_exposure(attempt))
 
 
 class Submit(AssessmentAPIView):

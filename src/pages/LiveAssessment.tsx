@@ -18,6 +18,10 @@ export default function LiveAssessment() {
         <PageHeader title={assessment.title} description={assessment.description} />
         <Panel title="Attempt details" description={assessment.scope + ' · Version ' + assessment.version}>
           <p className="priority-label">{assessment.difficulty} · {assessment.duration_minutes} min · {assessment.question_count} questions</p>
+          {assessment.learning_objectives.length > 0 && <><h3>Learning objectives</h3><ul>
+            {assessment.learning_objectives.map((objective) => <li key={objective}>{objective}</li>)}
+          </ul></>}
+          {assessment.form_group && <p>This form shares learning objectives with another form. Their scores have not been validated as interchangeable.</p>}
           <p>Passing threshold {assessment.passing_percentage}%. The timer runs while you are away. Submit before it expires.</p>
           <FormError error={request.error} />
           <div className="dialog-actions">

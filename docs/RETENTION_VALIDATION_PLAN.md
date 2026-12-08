@@ -1,5 +1,7 @@
 # Retention validation plan for Phase 6
 
+Phase 6.1 adds the opt-in pipeline for eligible follow-ups. Strict comparisons use the same form and grader, so early exports can show high question overlap. Assess this bias before fitting or interpreting a model. [Longitudinal data](ML_DATA_FOUNDATION.md) · [Leakage prevention](ML_DATA_LEAKAGE_PREVENTION.md)
+
 Start with an explicitly consented pilot. Collect repeated assessment outcomes within the same skill, scope and difficulty, using a versioned rubric. Record event timestamps, days between assessments, question-bank version and overlap, baseline marks and coverage, next-attempt marks and coverage, and the frequency, logged duration and consistency of practice before the subsequent attempt. Preserve reasons for missing data and the delay between recommended and actual reassessment. Add independently reviewed parallel forms with shared objectives if the pilot can support them.
 
 - Choose a measurable target before tuning. A candidate is the next compatible assessment's percentage-point score change over a known time gap. Compare to the last score and a time-gap-only empirical baseline. The relative index is a scenario scale, so it requires a separately validated mapping before comparing it to a measured score.

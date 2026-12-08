@@ -24,8 +24,12 @@ Adds a versioned starter question bank, server-timed attempts, deterministic gra
 
 Adds an uncalibrated exponential baseline with abstention, traceable evidence quality, illustrative risk bands, forecasts, explained recommendations, versioned configuration and explicitly captured history. Recorded practice, self-report, measured results and estimated retention remain distinct.
 
-## Phase 6 · AI and machine learning
+## Phase 6.1 · Assessment coverage and research data
 
-Collect consenting, comparable repeated assessment observations. Evaluate candidate models against score and time-gap baselines with chronological and user-disjoint holdouts, coverage reporting and bias checks. Generated questions require human review and versioned rubrics. Isolated practical execution requires a separate security design and review. [Validation plan](RETENTION_VALIDATION_PLAN.md)
+Expands authored assessments across 15 subjects, tracks assigned-question overlap, and adds research opt-in, reproducible eligibility rules, aggregate readiness and explicit pseudonymized exports. Expert review and empirical assessment validation remain open. [Assessment expansion](ASSESSMENT_EXPANSION.md) · [Data foundation](ML_DATA_FOUNDATION.md)
+
+## Phase 6.2 · Evaluation and calibration
+
+Collect consented, comparable repeats and independently reviewed parallel forms. Evaluate simple score and time-gap baselines with chronological and user-disjoint holdouts, coverage reporting and bias checks. Model work depends on a suitable observed dataset and explicit validation criteria. [Validation plan](RETENTION_VALIDATION_PLAN.md)
 
 Organisation support, notifications, calibrated predictions, payments and deployment belong to later milestones.

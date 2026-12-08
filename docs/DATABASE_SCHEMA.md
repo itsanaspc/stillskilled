@@ -45,6 +45,17 @@ The migration graph adds `assessments.0001_initial`, `skills.0002_competencyevid
 
 `retention.0001_initial` creates the tables and constraints. `retention.0002_initial_policy_and_guards` creates the initial configuration and installs PostgreSQL guards. A known snapshot references assessment evidence for the same tracked skill. Source deletion can clear the foreign key, leaving the copied inputs intact. The original grades and competency evidence stay in their existing tables.
 
+## Phase 6.1 assessment metadata and research
+
+`assessments.0003_assessmentversion_form_group_and_more` adds subject and form-group metadata to assessment versions, and topic, subtopic and objective to question versions. Existing snapshots remain intact. `assessments.0004_bank_guards` protects locked question versions, options and published membership in PostgreSQL. Exposure derives from existing pinned snapshots and attempt timestamps.
+
+| Table | Responsibility |
+| --- | --- |
+| `research_researchconsentevent` | Policy-versioned opt-in and withdrawal events indexed by account and UTC recency. PostgreSQL rejects updates. Account erasure removes linked personal history. |
+| `research_researchprivacymarker` | A single account-free timestamp for the most recent withdrawal or participating-account erasure. Used to invalidate exports. |
+
+The three research migrations create both tables, initialize the marker and install the audit guard. The dataset derives pairs at read time and has no separate pair table.
+
 ## PostgreSQL verification
 
 Run these commands from the backend directory with the Conda environment active and credentials configured.

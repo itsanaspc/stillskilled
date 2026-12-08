@@ -4,6 +4,7 @@ import { DemoNote, Dialog, FormError, PageHeader, Panel } from '../components/UI
 import { useDemo, useDemoAction } from '../hooks/useDemo'
 import { useAuth } from '../hooks/useAuth'
 import { AccountProfilePanel } from '../features/accounts/AccountProfilePanel'
+import { ResearchParticipationPanel } from '../features/accounts/ResearchParticipationPanel'
 import type { Preferences, Theme } from '../types/domain'
 
 export default function Settings() {
@@ -32,6 +33,7 @@ export default function Settings() {
   return <>
     <PageHeader title="Settings" description="Manage your account, appearance and local demo preferences." />
     {authState.status === 'authenticated' && <AccountProfilePanel key={authState.user.id} profile={authState.user} />}
+    {authState.status === 'authenticated' && <ResearchParticipationPanel key={'research-' + authState.user.id} />}
     <DemoNote>Use a fictional alias in the demo. Notification and privacy preferences apply to the local preview.</DemoNote>
     <FormError error={storageError} />
     {status && <p className="success-note" role="status">{status}</p>}

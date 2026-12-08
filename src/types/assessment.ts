@@ -10,6 +10,10 @@ export interface AssessmentDefinition {
   duration_minutes: number
   passing_percentage: number
   question_count: number
+  subject: string
+  form_group: string
+  topics: string[]
+  learning_objectives: string[]
   user_skill: number | null
 }
 

@@ -33,6 +33,8 @@ class AssessmentVersion(Timestamps):
     difficulty = models.CharField(max_length=16, choices=Difficulty.choices)
     duration_minutes = models.PositiveSmallIntegerField()
     passing_percentage = models.PositiveSmallIntegerField(default=70)
+    subject = models.CharField(max_length=80, blank=True)
+    form_group = models.SlugField(max_length=80, blank=True)
     status = models.CharField(max_length=12, choices=Status.choices, default=Status.DRAFT)
     snapshot = models.JSONField(default=dict, editable=False)
     published_at = models.DateTimeField(null=True, editable=False)
@@ -80,6 +82,8 @@ class AssessmentVersion(Timestamps):
                 "difficulty",
                 "duration_minutes",
                 "passing_percentage",
+                "subject",
+                "form_group",
                 "snapshot",
                 "published_at",
             )
@@ -125,6 +129,9 @@ class QuestionVersion(Timestamps):
     marks = models.PositiveSmallIntegerField(default=1)
     explanation = models.TextField()
     practice_topic = models.CharField(max_length=180)
+    topic = models.CharField(max_length=80, blank=True)
+    subtopic = models.CharField(max_length=80, blank=True)
+    learning_objective = models.CharField(max_length=220, blank=True)
     rubric = models.JSONField(default=dict, blank=True)
     is_locked = models.BooleanField(default=False, editable=False)
 

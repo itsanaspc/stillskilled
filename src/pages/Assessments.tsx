@@ -17,10 +17,14 @@ const modes = ['available', 'history', 'upcoming'] as const
 function Available({ initialSkill }: { initialSkill: string }) {
   const [skill, setSkill] = useState(initialSkill)
   const [difficulty, setDifficulty] = useState('')
+  const [subject, setSubject] = useState('')
+  const [topic, setTopic] = useState('')
   const [page, setPage] = useState(1)
-  const query = useWorkspaceQuery<Page<AssessmentDefinition>>(assessmentPath.catalogue({ skill, difficulty, page }))
+  const query = useWorkspaceQuery<Page<AssessmentDefinition>>(assessmentPath.catalogue({ skill, difficulty, subject, topic, page }))
   const options = useWorkspaceQuery<AssessmentDefinition[]>(assessmentPath.catalogue(), getAllWorkspacePages<AssessmentDefinition>)
   const skills = new Map(options.data?.map((item) => [item.skill_id, item.scope]))
+  const subjects = [...new Set(options.data?.map((item) => item.subject).filter(Boolean))].sort()
+  const topics = [...new Set(options.data?.filter((item) => !subject || item.subject === subject).flatMap((item) => item.topics))].sort()
   return <Panel title="Available assessments" description="Choose an assessment for an active tracked skill.">
     <div className="table-toolbar">
       <select aria-label="Assessment skill" value={skill} onChange={(event) => { setSkill(event.target.value); setPage(1) }}><option value="">All skills</option>
@@ -29,6 +33,12 @@ function Available({ initialSkill }: { initialSkill: string }) {
       <select aria-label="Assessment difficulty" value={difficulty} onChange={(event) => { setDifficulty(event.target.value); setPage(1) }}>
         <option value="">All difficulties</option><option value="beginner">Beginner</option><option value="intermediate">Intermediate</option><option value="advanced">Advanced</option>
       </select>
+      <select aria-label="Assessment subject" value={subject} onChange={(event) => { setSubject(event.target.value); setTopic(''); setPage(1) }}>
+        <option value="">All subjects</option>{subjects.map((name) => <option key={name}>{name}</option>)}
+      </select>
+      <select aria-label="Assessment topic" value={topic} onChange={(event) => { setTopic(event.target.value); setPage(1) }}>
+        <option value="">All topics</option>{topics.map((name) => <option key={name}>{name}</option>)}
+      </select>
     </div>
     {options.error && <QueryView query={options}>{null}</QueryView>}
     <QueryView query={query}>
@@ -36,6 +46,8 @@ function Available({ initialSkill }: { initialSkill: string }) {
         <div className="card-grid">{query.data.results.map((item) => <article className="quiz-card exercise-card" key={item.id}>
           <div className="card-top"><ClipboardCheck size={19} /><span className="badge neutral priority-label">{item.difficulty}</span></div>
           <h3>{item.title}</h3><p>{item.scope} · {item.question_count} questions</p>
+          {item.topics.length > 0 && <p>{item.topics.join(' · ')}</p>}
+          <span className="field-hint">{item.user_skill ? 'Available for your tracked skill' : 'Track the catalogue skill to start'}</span>
           <small><Clock3 size={14} /> {item.duration_minutes} min</small>
           <div className="card-bottom"><Link className={'button ' + (item.user_skill ? 'primary' : 'secondary') + ' compact'} to={'/assessments/' + item.id}>View assessment</Link></div>
         </article>)}</div>

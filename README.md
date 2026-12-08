@@ -6,7 +6,7 @@
 
 Track professional skills, log your practice, and measure performance with timed, server-graded assessments. Django sessions protect the PostgreSQL-backed workspace. Sample quizzes, simulated analytics, sample certifications, and the organisation preview remain in separate demo views.
 
-Phase 5 adds experimental retention estimates and practice priorities from qualifying assessment evidence. The measured score remains separate from the relative index. Use the existing database, role, Conda environment, and backend environment file.
+Phase 6.1 expands the assessment bank and adds optional research participation and a controlled longitudinal export. Phase 5 retention estimates remain experimental and separate from measured scores. Use the existing database, role, Conda environment, and backend environment file.
 
 ## Set up on Windows 11
 
@@ -40,12 +40,14 @@ Enter the dedicated PostgreSQL password on the `DB_PASSWORD=` line in VS Code an
 
 ## Verify and run
 
-Run Django from the repository root with Conda active. Both seed commands can be rerun safely.
+Run Django from the repository root with Conda active. The seed commands can be rerun safely.
 
 ```powershell
 python backend/manage.py migrate --noinput
 python backend/manage.py seed_skill_catalogue
 python backend/manage.py seed_assessments
+python backend/manage.py seed_expanded_assessments
+python backend/manage.py validate_question_bank
 python backend/manage.py verify_database --require-schema
 python backend/manage.py runserver 127.0.0.1:8000
 ```
@@ -81,6 +83,8 @@ For the controlled PostgreSQL assessment smoke test, run `python tests/postgres_
 
 Run `python tests/postgres_retention_smoke.py` to verify concurrent snapshot generation and evidence protection on the same database. Its synthetic records are also removed. The snapshot command is optional for live estimates. Run `python backend/manage.py refresh_retention --dry-run` to see eligible captures, then `python backend/manage.py refresh_retention` to record the first snapshot per active skill that UTC day.
 
+Run `python tests/postgres_research_smoke.py` to check the Phase 6.1 guards, consent and exposure on PostgreSQL. Synthetic writes roll back. Check aggregate readiness with `python backend/manage.py ml_data_readiness` or `python backend/manage.py export_ml_dataset --dry-run`. An authorized operator can explicitly export to a new subdirectory of `.research-exports`. [Export commands](docs/DATASET_READINESS.md)
+
 Skills, practice, saved answers, and results persist for the same account. Add Python under **My Skills**, then select a published assessment under **Assessments**. **Dashboard**, **Analytics**, **Skill Detail**, and **Competency Passport** show the corresponding recorded performance. The local demo reset applies to browser examples and leaves database records intact. Password recovery and email verification remain unavailable.
 
 To verify retention manually, open Python from **My Skills** before completing an assessment. Risk should be unknown and forecast unavailable. Answer at least half the questions in a published check, submit, then revisit the skill for the measured score, relative index and 7-, 30-, and 90-day projections. Logging practice changes the activity summary and can change the recommendation. Try disabling reassessment in **Assessments → Upcoming** and check that the preference persists. Refresh snapshots explicitly to populate the saved history chart.
@@ -105,6 +109,13 @@ To verify retention manually, open Python from **My Skills** before completing a
 - [Grading engine](docs/GRADING_ENGINE.md)
 - [Assessment security](docs/ASSESSMENT_SECURITY.md)
 - [Assessment validation plan](docs/ASSESSMENT_VALIDATION_PLAN.md)
+- [Assessment expansion](docs/ASSESSMENT_EXPANSION.md)
+- [Question bank validation](docs/QUESTION_BANK_VALIDATION.md)
+- [ML data foundation](docs/ML_DATA_FOUNDATION.md)
+- [Research consent](docs/RESEARCH_CONSENT_POLICY.md)
+- [Dataset readiness](docs/DATASET_READINESS.md)
+- [Research data dictionary](docs/ML_DATA_DICTIONARY.md)
+- [Data leakage prevention](docs/ML_DATA_LEAKAGE_PREVENTION.md)
 - [Retention engine](docs/RETENTION_ENGINE.md)
 - [Retention model](docs/RETENTION_MODEL.md)
 - [Retention evidence policy](docs/RETENTION_EVIDENCE_POLICY.md)

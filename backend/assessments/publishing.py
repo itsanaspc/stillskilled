@@ -16,6 +16,15 @@ def compile_version(version):
     )
     if not 1 <= len(items) <= 40:
         raise ValidationError("A published assessment requires 1–40 questions.")
+    if version.subject and any(
+        not item.question_version.topic.strip()
+        or not item.question_version.learning_objective.strip()
+        or item.question_version.difficulty != version.difficulty
+        for item in items
+    ):
+        raise ValidationError(
+            "Classified assessments need aligned question difficulty, topics and objectives."
+        )
     return {
         "grading_version": GRADING_VERSION,
         "scope": version.assessment.skill.name,

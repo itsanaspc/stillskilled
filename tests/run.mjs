@@ -74,6 +74,9 @@ try {
   const assessmentSeed = spawnSync(python, ['manage.py', 'seed_assessments', settings], backendOptions)
   if (assessmentSeed.error) throw assessmentSeed.error
   if (assessmentSeed.status !== 0) throw new Error('Isolated assessment seed failed')
+  const expansion = spawnSync(python, ['manage.py', 'seed_expanded_assessments', settings], backendOptions)
+  if (expansion.error) throw expansion.error
+  if (expansion.status !== 0) throw new Error('Isolated expanded assessment seed failed')
 
   const backend = launch(python, ['manage.py', 'runserver', host + ':' + backendPort, settings, '--noreload'], backendOptions)
   const frontend = launch(process.execPath, [

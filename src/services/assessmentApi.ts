@@ -8,7 +8,7 @@ function query(path: string, fields: Record<string, string | number | undefined>
 }
 
 export const assessmentPath = {
-  catalogue: (filters: { skill?: string | number; difficulty?: string; page?: number } = {}) => query('assessments/', filters),
+  catalogue: (filters: { skill?: string | number; difficulty?: string; subject?: string; topic?: string; page?: number } = {}) => query('assessments/', filters),
   detail: (id: number | string) => 'assessments/' + id + '/',
   attempt: (id: number | string) => 'me/assessment-attempts/' + id + '/',
   attempts: (filters: { status?: string; page?: number } = {}) => query('me/assessment-attempts/', filters),
