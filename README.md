@@ -1,8 +1,12 @@
-# SkillExpiry
+# StillSkilled
 
-**Skills don't disappear overnight. They decay unnoticed.**
+**You learned it. Can you still do it?**
 
-Phase 3 adds a PostgreSQL-backed skill catalogue, personal portfolio, practice history, and self-reported competency evidence to the existing React workspace. Django sessions protect access. Demo assessments, demo analytics, sample certifications, and the team preview use separate simulated data.
+**StillSkilled – Intelligent Skill Retention and Competency Management Platform**
+
+Track professional skills, log your practice, and document self-reported proficiency and competency evidence. Django sessions protect the PostgreSQL-backed workspace. Sample assessments, simulated analytics, sample certifications, and the organisation preview use separate demo data.
+
+Phase 3.5 introduces the StillSkilled identity. Use the existing database, role, Conda environment, and backend environment file when starting the renamed application.
 
 ## Set up on Windows 11
 
@@ -21,12 +25,12 @@ If the backend environment file does not exist, create it once with a random key
 
 ```powershell
 if (-not (Test-Path -LiteralPath 'backend/.env')) {
-    $skillExpirySecret = python -c "import secrets; print(secrets.token_urlsafe(64))"
-    $skillExpiryEnv = (Get-Content -Raw -LiteralPath 'backend/.env.example').Replace(
-        'DJANGO_SECRET_KEY=', ('DJANGO_SECRET_KEY=' + $skillExpirySecret)
+    $projectSecret = python -c "import secrets; print(secrets.token_urlsafe(64))"
+    $projectEnv = (Get-Content -Raw -LiteralPath 'backend/.env.example').Replace(
+        'DJANGO_SECRET_KEY=', ('DJANGO_SECRET_KEY=' + $projectSecret)
     )
-    [IO.File]::WriteAllText((Join-Path (Get-Location).Path 'backend/.env'), $skillExpiryEnv)
-    Remove-Variable skillExpirySecret, skillExpiryEnv
+    [IO.File]::WriteAllText((Join-Path (Get-Location).Path 'backend/.env'), $projectEnv)
+    Remove-Variable projectSecret, projectEnv
 }
 code backend/.env
 git check-ignore backend/.env
@@ -36,15 +40,14 @@ Enter the dedicated PostgreSQL password on the `DB_PASSWORD=` line in VS Code an
 
 ## Verify and run
 
-Run Django from the repository root with Conda active.
+Run Django from the repository root with Conda active. The existing Phase 3 installation can start directly after the database check.
 
 ```powershell
-python backend/manage.py verify_database
-python backend/manage.py migrate
-python backend/manage.py seed_skill_catalogue
 python backend/manage.py verify_database --require-schema
 python backend/manage.py runserver 127.0.0.1:8000
 ```
+
+For a fresh installation, run `python backend/manage.py migrate` and `python backend/manage.py seed_skill_catalogue` before verifying the schema and starting Django.
 
 In another terminal, start the frontend.
 
@@ -75,6 +78,9 @@ The Django and browser test suites select isolated SQLite settings explicitly. T
 Skills and practice persist across browser sessions for the same account. **Dashboard** and **Analytics** report actual practice activity. The **Competency Passport** shows recorded evidence, and demonstrated competency is unavailable until assessment evidence exists. The local demo reset applies to browser examples and leaves database records intact. Password recovery and email verification are unavailable in this milestone.
 
 ## Documentation
+
+- [Brand guidelines](docs/BRAND_GUIDELINES.md)
+- [Phase 3.5 rebranding report](docs/REBRANDING_REPORT.md)
 
 - [Project overview](docs/PROJECT_OVERVIEW.md)
 - [Phase 1 frontend audit](docs/FRONTEND_AUDIT.md)

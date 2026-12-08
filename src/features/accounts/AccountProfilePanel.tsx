@@ -1,5 +1,6 @@
 import { useState, type FormEvent } from 'react'
 import { FormError, Panel } from '../../components/UI'
+import { brandCopy } from '../../config/brandCopy'
 import { useAuth } from '../../hooks/useAuth'
 import type { AccountProfile } from '../../services/authApi'
 
@@ -32,7 +33,7 @@ export function AccountProfilePanel({ profile }: { profile: AccountProfile }) {
     }
   }
 
-  return <Panel title="Account profile" description="These details are saved to your SkillExpiry account. Demo activity uses a separate local alias.">
+  return <Panel title="Account profile" description={'These details are saved to your ' + brandCopy.name + ' account. Demo activity uses a separate local alias.'}>
     <form className="form-stack" onSubmit={submit}>
       <label>Account email<input type="email" readOnly value={profile.email} /></label>
       <div className="two-col">

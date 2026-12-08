@@ -223,6 +223,13 @@ class AccountApiTests(TestCase):
         self.assertEqual(self.client.get("/admin/accounts/user/").status_code, 302)
         administrator = User.objects.create_superuser("operator@example.com", PASSWORD)
         self.client.force_login(administrator)
+        index = self.client.get("/admin/")
+        for label in (
+            "StillSkilled administration",
+            "StillSkilled admin",
+            "StillSkilled site management",
+        ):
+            self.assertContains(index, label)
         self.assertEqual(self.client.get("/admin/accounts/user/").status_code, 200)
         self.assertEqual(self.client.get("/admin/accounts/user/add/").status_code, 200)
 

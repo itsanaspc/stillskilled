@@ -1,10 +1,11 @@
 # Frontend architecture
 
-SkillExpiry uses React, TypeScript and React Router in declarative mode. Vite serves the local app and splits page modules by route. Tailwind CSS provides reset and utilities. CSS custom properties define the colour tokens for light and dark appearance. Lucide icons and Recharts charts share those tokens.
+StillSkilled uses React, TypeScript and React Router in declarative mode. Vite serves the local app, inserts brand metadata, and splits page modules by route. Tailwind CSS provides reset and utilities. CSS custom properties define the colour tokens for light and dark appearance. Lucide icons and Recharts charts share those tokens.
 
 | Directory | Responsibility |
 | --- | --- |
-| `src/assets` | SkillExpiry SVG brand mark |
+| `src/assets` | StillSkilled compact SVG mark and theme-specific wordmarks |
+| `src/config` | Central product copy and logo references |
 | `src/components` | Shared controls, dialogs, chart wrappers and content states |
 | `src/layouts` | Public navigation and workspace shell |
 | `src/pages` | Route-level composition and page interaction state |

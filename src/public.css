@@ -112,8 +112,8 @@
   .panel-heading { flex-wrap: wrap; }
   .table-toolbar > select { flex: 1 0 44%; max-width: 100%; }
   .evidence-grid, .card-grid { grid-template-columns: minmax(0, 1fr); }
-  .public-nav .brand { font-size: 1.17rem; }
-  .public-nav .brand img { width: 31px; height: 31px; }
+  .public-nav .brand-icon { width: 31px; height: 31px; }
+  .public-nav .brand-wordmark { width: 100px; height: auto; }
   .public-actions { gap: .2rem; }
   .public-nav .theme-control .icon-button { width: 34px; min-width: 34px; }
   .public-nav .login-link { display: none; }

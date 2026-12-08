@@ -7,8 +7,9 @@ from .rate_limit import consume_attempt
 
 
 class PlatformAdminSite(AdminSite):
-    site_header = "SkillExpiry administration"
-    site_title = "SkillExpiry admin"
+    site_header = "StillSkilled administration"
+    site_title = "StillSkilled admin"
+    index_title = "StillSkilled site management"
 
     def has_permission(self, request):
         return super().has_permission(request) and request.user.is_superuser

@@ -1,3 +1,5 @@
+import { brandCopy } from '../config/brandCopy'
+
 export class ApiError extends Error {
   constructor(message: string, readonly status: number, readonly code?: string) { super(message) }
 }
@@ -16,7 +18,7 @@ function errorMessage(payload: Record<string, unknown>, status: number) {
       return label + ' — ' + messages.join(' ')
     }
   }
-  return status >= 500 ? 'SkillExpiry is unavailable. Try again shortly.' : 'Check your information and try again.'
+  return status >= 500 ? brandCopy.name + ' is unavailable. Try again shortly.' : 'Check your information and try again.'
 }
 
 export async function request<T>(path: string, init?: RequestInit): Promise<T> {
@@ -27,7 +29,7 @@ export async function request<T>(path: string, init?: RequestInit): Promise<T> {
     response = await fetch('/api/v1/' + path, { ...init, headers, credentials: 'same-origin', cache: 'no-store' })
   } catch (error) {
     if (init?.signal?.aborted) throw error
-    throw new ApiError('SkillExpiry could not be reached. Try again shortly.', 0)
+    throw new ApiError(brandCopy.name + ' could not be reached. Try again shortly.', 0)
   }
   if (response.status === 204) return undefined as T
   const payload: unknown = await response.json().catch(() => null)
@@ -35,13 +37,13 @@ export async function request<T>(path: string, init?: RequestInit): Promise<T> {
     const data = payload && typeof payload === 'object' ? payload as Record<string, unknown> : {}
     throw new ApiError(errorMessage(data, response.status), response.status, typeof data.code === 'string' ? data.code : undefined)
   }
-  if (!payload || typeof payload !== 'object') throw new ApiError('SkillExpiry returned an unexpected response.', response.status)
+  if (!payload || typeof payload !== 'object') throw new ApiError(brandCopy.name + ' returned an unexpected response.', response.status)
   return payload as T
 }
 
 export async function mutate<T>(path: string, method: 'POST' | 'PATCH' | 'DELETE', body?: object): Promise<T> {
   const { csrf_token } = await request<{ csrf_token: string }>('auth/csrf/')
-  if (!csrf_token) throw new ApiError('SkillExpiry could not verify this request.', 0)
+  if (!csrf_token) throw new ApiError(brandCopy.name + ' could not verify this request.', 0)
   return request<T>(path, {
     method,
     headers: { 'X-CSRFToken': csrf_token, 'Content-Type': 'application/json' },

@@ -1,6 +1,6 @@
 # API specification
 
-All routes below use `/api/v1/`. Requests with a body use JSON. Profile and authentication responses are marked private and non-cacheable. Unsafe requests must send `X-CSRFToken` with a fresh token from the CSRF endpoint and include same-origin cookies.
+The StillSkilled API uses the existing `/api/v1/` contract. Requests with a body use JSON. Profile and authentication responses are marked private and non-cacheable. Unsafe requests must send `X-CSRFToken` with a fresh token from the CSRF endpoint and include same-origin cookies.
 
 | Method | Path | Auth | Success |
 | --- | --- | --- | --- |

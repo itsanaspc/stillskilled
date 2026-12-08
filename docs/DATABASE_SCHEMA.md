@@ -1,6 +1,6 @@
 # Database schema
 
-The development application uses `skillexpiry_user` on `skillexpiry_db` at `localhost:5432`. The connection role is distinct from a Django platform administrator.
+StillSkilled uses the existing `skillexpiry_user` role and `skillexpiry_db` database at `localhost:5432`. The connection role is distinct from a Django platform administrator. The rebrand requires no schema migration.
 
 ## Initial schema
 

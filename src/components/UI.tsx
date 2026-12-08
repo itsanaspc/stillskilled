@@ -1,12 +1,18 @@
 import { useEffect, useRef, type ReactNode } from 'react'
 import { CircleHelp, Inbox, Moon, Sun, X, type LucideIcon } from 'lucide-react'
 import { Link } from 'react-router'
-import mark from '../assets/mark.svg'
+import { brand } from '../config/brand'
 import { useDemo, useDemoAction } from '../hooks/useDemo'
 import type { Risk } from '../types/domain'
 
 export function Brand({ onNavigate }: { onNavigate?: () => void } = {}) {
-  return <Link className="brand" to="/" aria-label="SkillExpiry home" onClick={onNavigate}><img src={mark} width="36" height="36" alt="" /><span>Skill<span>Expiry</span></span></Link>
+  return <Link className="brand" to="/" aria-label={brand.name + ' home'} onClick={onNavigate}>
+    <img className="brand-icon" src={brand.logos.icon} width="36" height="36" alt="" />
+    <span>
+      <img className="brand-wordmark brand-wordmark-light" src={brand.logos.wordmarkLight} width="114" height="30" alt="" />
+      <img className="brand-wordmark brand-wordmark-dark" src={brand.logos.wordmarkDark} width="114" height="30" alt="" />
+    </span>
+  </Link>
 }
 
 export function ThemeToggle() {

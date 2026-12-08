@@ -2,6 +2,7 @@ import { useState, type FormEvent } from 'react'
 import { KeyRound } from 'lucide-react'
 import { Link, Navigate, useLocation } from 'react-router'
 import { DemoNote, FormError } from '../components/UI'
+import { brandCopy } from '../config/brandCopy'
 import { useAuth } from '../hooks/useAuth'
 
 type Mode = 'login' | 'register' | 'forgot'
@@ -49,8 +50,8 @@ export default function Auth({ mode }: { mode: Mode }) {
   if (state.status === 'authenticated') return <Navigate to={destination} replace />
 
   return <section className="auth-wrap"><div className="panel auth-card">
-    <span className="section-icon"><KeyRound size={22} /></span><h1>{registering ? 'Create an account' : 'Log in to SkillExpiry'}</h1>
-    <p>{registering ? 'Create an individual account to track skills and practice.' : 'Use your account to access your SkillExpiry workspace.'}</p>
+    <span className="section-icon"><KeyRound size={22} /></span><h1>{registering ? 'Create an account' : 'Log in to ' + brandCopy.name}</h1>
+    <p>{registering ? 'Create a ' + brandCopy.name + ' account to track skills and practice.' : 'Use your account to access your ' + brandCopy.name + ' workspace.'}</p>
     {registering && <DemoNote>Email verification is unavailable. Use an address you can remember for sign-in.</DemoNote>}
     {state.status === 'loading' ? <p role="status" className="loading"><span /> Checking your session…</p>
       : state.status === 'unavailable' ? <div className="form-stack"><FormError error={state.message} /><button className="button secondary" onClick={() => void restore()}>Retry session check</button></div>

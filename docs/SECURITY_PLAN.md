@@ -1,5 +1,7 @@
 # Security plan
 
+StillSkilled retains the existing session, CSRF, and rate-limit identifiers during the rebrand. This keeps existing sessions and browser preferences usable. [Compatibility inventory](REBRANDING_REPORT.md)
+
 ## Active Phase 2 controls
 
 - Django manages hashed passwords, server-side sessions, session rotation and logout invalidation. Registration enforces a 12-character minimum, common/numeric password checks and similarity checks.

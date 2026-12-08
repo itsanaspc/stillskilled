@@ -1,8 +1,12 @@
 # Project overview
 
-**SkillExpiry – AI-Powered Predictive Skill Retention and Competency Intelligence Platform**
+**StillSkilled – Intelligent Skill Retention and Competency Management Platform**
 
-SkillExpiry helps people notice skill practice gaps, maintain practical competency and organise evidence over time. The product is designed for individual professionals, teams and educational programmes that need a regular cadence of practice and assessment.
+**You learned it. Can you still do it?**
+
+StillSkilled is an intelligent competency management platform designed to help individuals and organisations track professional skills, evaluate proficiency, identify potential skill deterioration and recommend timely practice to maintain competency.
+
+The current workspace supports skill tracking, practice logs, self-reported proficiency, and dated evidence. Predictive analytics, server-graded assessments, and operational organisation management are planned capabilities.
 
 ## Phase 1 scope
 

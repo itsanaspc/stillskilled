@@ -12,6 +12,10 @@ Introduces Django REST Framework, the dedicated PostgreSQL configuration, a cust
 
 Adds the shared catalogue, private skills, tracked portfolio, practice history and aggregates, and self-reported evidence. New accounts start empty and simulated activity stays in explicitly labelled demo views.
 
+## Phase 3.5 · StillSkilled identity
+
+Updates the product name, logo, interface copy, metadata, and documentation. The existing database, account sessions, and local demo data retain their original technical identifiers.
+
 ## Recommended Phase 4 · Server-graded assessments
 
 1. Establish a versioned question bank and assessment-attempt model with explicit ownership and scoring rules.

@@ -4,13 +4,13 @@ import { createCustomSkill, fillRegistration, login, password, signOut } from '.
 test('protects workspace routes and explains recovery availability', async ({ page }) => {
   await page.goto('/settings?view=account')
   await expect(page).toHaveURL(/\/login$/)
-  await expect(page.getByRole('heading', { name: 'Log in to SkillExpiry' })).toBeVisible()
+  await expect(page.getByRole('heading', { name: 'Log in to StillSkilled' })).toBeVisible()
   expect((await page.request.get('/api/v1/me/')).status()).toBe(403)
   await page.getByRole('link', { name: 'Forgot password?' }).click()
   await expect(page.getByText(/recovery and email verification are unavailable/)).toBeVisible()
   await expect(page.getByRole('textbox')).toHaveCount(0)
   await page.getByRole('link', { name: 'Return to login' }).click()
-  await expect(page.getByRole('heading', { name: 'Log in to SkillExpiry' })).toBeVisible()
+  await expect(page.getByRole('heading', { name: 'Log in to StillSkilled' })).toBeVisible()
 })
 
 test('validates passwords and handles successful and duplicate registrations', async ({ page }) => {
@@ -41,6 +41,12 @@ test('restores sessions, saves profiles, and isolates workspaces by account', as
   await page.reload()
   await expect(page.getByLabel('Job title')).toHaveValue('Sample engineer')
   await expect(page.locator('html')).toHaveAttribute('data-theme', 'dark')
+  const sidebarBrand = page.locator('.sidebar').getByRole('link', { name: 'StillSkilled home' })
+  await expect(sidebarBrand.locator('.brand-wordmark-dark')).toBeVisible()
+  await page.getByRole('button', { name: 'Collapse sidebar' }).click()
+  await expect(sidebarBrand.locator('.brand-icon')).toBeVisible()
+  await expect(sidebarBrand.locator('.brand-wordmark-dark')).toBeHidden()
+  await page.getByRole('button', { name: 'Expand sidebar' }).click()
 
   const csrf = await (await page.request.get('/api/v1/auth/csrf/')).json()
   const escalation = await page.request.patch('/api/v1/me/', {

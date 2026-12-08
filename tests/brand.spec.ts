@@ -1,0 +1,33 @@
+import { expect, test } from '@playwright/test'
+
+test('shows the StillSkilled identity and restores the existing theme preference', async ({ page }) => {
+  await page.goto('/')
+  await expect(page).toHaveTitle('StillSkilled – Intelligent Skill Retention and Competency Management Platform')
+  await expect(page.getByRole('heading', { name: 'You learned it. Can you still do it?' })).toBeVisible()
+  await expect(page.locator('meta[property="og:site_name"]')).toHaveAttribute('content', 'StillSkilled')
+  await expect(page.locator('meta[property="og:description"]')).toHaveAttribute('content', /log your practice/)
+  const favicon = await page.locator('link[rel="icon"]').evaluate((link: HTMLLinkElement) => link.href)
+  const icon = await page.request.get(favicon)
+  expect(icon.ok()).toBe(true)
+  expect(icon.headers()['content-type']).toContain('image/svg+xml')
+
+  const logo = page.locator('.public-nav').getByRole('link', { name: 'StillSkilled home' })
+  const light = logo.locator('.brand-wordmark-light')
+  const dark = logo.locator('.brand-wordmark-dark')
+  await expect(light).toBeVisible()
+  await expect(dark).toBeHidden()
+  await expect.poll(() => light.evaluate((image: HTMLImageElement) => image.naturalWidth)).toBeGreaterThan(0)
+  await page.evaluate(() => localStorage.setItem('skillexpiry.public.theme', 'dark'))
+  await page.reload()
+  await expect(page.locator('html')).toHaveAttribute('data-theme', 'dark')
+  await expect(dark).toBeVisible()
+  await expect(light).toBeHidden()
+  await expect.poll(() => dark.evaluate((image: HTMLImageElement) => image.naturalWidth)).toBeGreaterThan(0)
+  await page.setViewportSize({ width: 320, height: 800 })
+  await expect(logo).toBeVisible()
+  expect(await page.evaluate(() => document.documentElement.scrollWidth)).toBeLessThanOrEqual(320)
+
+  await page.getByRole('button', { name: 'Switch to light theme' }).click()
+  await expect(light).toBeVisible()
+  expect(await page.evaluate(() => localStorage.getItem('skillexpiry.public.theme'))).toBe('light')
+})

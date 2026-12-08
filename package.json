@@ -1,6 +1,7 @@
 {
-  "name": "skillexpiry",
+  "name": "stillskilled",
   "version": "0.1.0",
+  "description": "StillSkilled – Intelligent Skill Retention and Competency Management Platform",
   "private": true,
   "type": "module",
   "engines": {

@@ -93,10 +93,11 @@ strong { font-weight: 650; }
 .text-link:hover, .record-title:hover, .cell-title:hover { color: var(--green); }
 .text-link { font-size: .875rem; }
 .back-link { align-self: start; }
-.brand { display: inline-flex; align-items: center; gap: .55rem; width: max-content; font-weight: 750; font-size: 1.36rem; letter-spacing: -.052em; line-height: 1; text-decoration: none; }
-.brand > span > span { color: var(--green-text); }
+.brand { display: inline-flex; align-items: center; gap: .55rem; width: max-content; text-decoration: none; }
 .brand img { flex: none; }
-.sidebar .brand > span > span { color: var(--lime); }
+.brand-wordmark-dark { display: none; }
+.sidebar .brand-wordmark-light, :root[data-theme="dark"] .brand-wordmark-light { display: none; }
+.sidebar .brand-wordmark-dark, :root[data-theme="dark"] .brand-wordmark-dark { display: block; }
 .badge { display: inline-flex; align-items: center; gap: .25rem; width: max-content; max-width: 100%; padding: .25rem .55rem; border-radius: 5px; font-size: .8rem; line-height: 1.2; font-weight: 650; }
 .badge.low { background: var(--green-bg); color: var(--green-text); }
 .badge.moderate { background: var(--amber-bg); color: var(--amber); }

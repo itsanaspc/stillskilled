@@ -1,6 +1,6 @@
 # Competency evidence
 
-SkillExpiry stores three distinct kinds of information in Phase 3.
+StillSkilled stores three distinct kinds of competency information.
 
 | Record | Meaning |
 | --- | --- |

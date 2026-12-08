@@ -1,6 +1,7 @@
 import { Link, Outlet } from 'react-router'
 import { Brand } from '../components/UI'
 import { PublicThemeToggle } from '../components/PublicThemeToggle'
+import { brandCopy } from '../config/brandCopy'
 
 export function PublicLayout() {
   return <div className="public-shell">
@@ -12,9 +13,9 @@ export function PublicLayout() {
     </header>
     <main id="public-content"><Outlet /></main>
     <footer className="public-footer"><div className="wrap footer-grid">
-      <div><Brand /><p>Keep practical skills current with regular practice and assessment evidence.</p></div>
+      <div><Brand /><p>{brandCopy.currentDescription}</p></div>
       <div><strong>Product</strong><Link to="/dashboard">Personal workspace</Link><Link to="/organisation">Organisation preview</Link></div>
-      <div><strong>Demo access</strong><Link to="/login">Log in</Link><Link to="/register">Create account</Link></div>
-    </div><div className="wrap footer-bottom"><span>© {new Date().getFullYear()} SkillExpiry</span><span>Phase 3 · Skills and practice</span></div></footer>
+      <div><strong>Account</strong><Link to="/login">Log in</Link><Link to="/register">Create account</Link></div>
+    </div><div className="wrap footer-bottom"><span>© {new Date().getFullYear()} {brandCopy.name}</span><span>{brandCopy.secondaryTagline}</span></div></footer>
   </div>
 }

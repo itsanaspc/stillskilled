@@ -1,6 +1,6 @@
 # Backend architecture
 
-The backend is a Django 5.2 LTS project running on Python 3.12 with Django REST Framework, PostgreSQL 18 and Psycopg 3. The React frontend uses the versioned same-origin API through the Vite proxy during development and preview.
+The StillSkilled backend is a Django 5.2 LTS project running on Python 3.12 with Django REST Framework, PostgreSQL 18 and Psycopg 3. The React frontend uses the versioned same-origin API through the Vite proxy during development and preview. The admin presents the current product name while application labels and routes keep their existing contracts.
 
 | Area | Responsibility |
 | --- | --- |

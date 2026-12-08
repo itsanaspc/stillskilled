@@ -2,6 +2,7 @@ import { StrictMode, Suspense, lazy, useEffect } from 'react'
 import { createRoot } from 'react-dom/client'
 import { BrowserRouter, Link, Route, Routes, useLocation, useNavigationType } from 'react-router'
 import { DemoProvider } from './context/DemoContext'
+import { brandCopy } from './config/brandCopy'
 import { AuthProvider } from './context/AuthContext'
 import { useAuth } from './hooks/useAuth'
 import { AppLayout } from './layouts/AppLayout'
@@ -52,14 +53,14 @@ function WorkspaceLayout() {
 
 createRoot(document.getElementById('root')!).render(
   <StrictMode><BrowserRouter><AuthProvider><ScrollManager />
-    <Suspense fallback={<main className="startup"><p role="status" className="loading"><span /> Loading view…</p></main>}>
+    <Suspense fallback={<main className="startup"><p role="status" className="loading"><span /> Loading {brandCopy.name}…</p></main>}>
       <Routes>
         <Route element={<PublicLayout />}>
           <Route index element={<Landing />} />
           <Route path="login" element={<Auth key="login" mode="login" />} />
           <Route path="register" element={<Auth key="register" mode="register" />} />
           <Route path="forgot-password" element={<Auth key="forgot" mode="forgot" />} />
-          <Route path="*" element={<section className="wrap not-found"><h1>Page unavailable</h1><p>Check the address or return to the demo workspace.</p><Link className="button primary" to="/dashboard">Open workspace</Link></section>} />
+          <Route path="*" element={<section className="wrap not-found"><h1>Page unavailable</h1><p>Check the address or return to your {brandCopy.name} workspace.</p><Link className="button primary" to="/dashboard">Open workspace</Link></section>} />
         </Route>
         <Route element={<RequireAuth />}>
           <Route element={<WorkspaceLayout />}>
