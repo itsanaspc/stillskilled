@@ -50,6 +50,12 @@ The built-in limits cover application attempts. A future ingress should supply a
 - Reports suppress small distribution cells. Predictor files omit identifiers and follow-up data. Prepared packages have a signed manifest and require the original source to be revalidated before reuse.
 - Commands accept only bounded CSV and JSON in the private export location. Preparation writes only on explicit operator request. Invalidation and deletion rules apply to both source and derived packages. [Pipeline security](ML_PIPELINE_SECURITY.md)
 
+## Phase 6.3 experimental model controls
+
+- Persistent training and registry changes require explicit local platform administrator authorization. Admin browser access is read-only and aggregate. Ordinary members cannot start experiments or load named artifacts.
+- Inference checks account ownership, active consent, cutoff, baseline, trained scope and live model approval. The artifact format is bounded numeric JSON authenticated by an installation signature and a registry checksum. No untrusted object deserialization runs.
+- Registry access rechecks the privacy marker. Withdrawal blocks approval and prediction, including when older artifact copies still exist. Holdout uniqueness prevents repeat confirmation within a protocol. [Model security](ML_MODEL_SECURITY.md) · [Invalidation](ML_MODEL_INVALIDATION.md)
+
 ## Future controls
 
 - Establish account recovery, email verification, delivery abuse protections and admin MFA.

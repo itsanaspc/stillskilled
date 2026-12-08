@@ -56,6 +56,10 @@ The migration graph adds `assessments.0001_initial`, `skills.0002_competencyevid
 
 The three research migrations create both tables, initialize the marker and install the audit guard. The dataset derives pairs at read time and has no separate pair table.
 
+## Phase 6.3 experimental model lifecycle
+
+`research.0004_modelexperiment_modelholdoutuse_and_more` adds `research_modelexperiment` and `research_modelholdoutuse`. The experiment stores lifecycle status, operator and approval metadata, protocol, prepared dataset identifier, source cutoff and manifest/model digests. A partial unique constraint permits one approved model. Holdout reservations are per-protocol HMAC digests of pair and attempt references, with unique constraints that prevent repeat confirmation. No raw model weights, predictions or personal research rows are stored in these tables.
+
 ## PostgreSQL verification
 
 Run these commands from the backend directory with the Conda environment active and credentials configured.

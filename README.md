@@ -6,7 +6,7 @@
 
 Track professional skills, log your practice, and measure performance with timed, server-graded assessments. Django sessions protect the PostgreSQL-backed workspace. Sample quizzes, simulated analytics, sample certifications, and the organisation preview remain in separate demo views.
 
-Phase 6.2 validates consented research exports and prepares leakage-audited datasets for future experiments. The member workspace continues to report measured scores and experimental Phase 5 retention separately. Use the existing database, role, Conda environment, and backend environment file.
+Phase 6.3 adds a gated experiment runner, model registry and controlled assessment-score prediction service. The member workspace continues to report measured scores and experimental Phase 5 retention separately. Live prediction is unavailable until eligible research data and an approved model exist. Use the existing database, role, Conda environment, and backend environment file.
 
 ## Set up on Windows 11
 
@@ -100,6 +100,17 @@ python backend/manage.py prepare_ml_dataset --source .research-exports/pilot-001
 
 Use a Phase 6.1 source export before running the last four commands. To save a prepared package, supply a new `--output` directory inside `.research-exports`. No eligible rows means metadata only. The package contains no fitted preprocessing or model artifacts. [Operator workflow](docs/DATASET_READINESS.md)
 
+### Experimental assessment models
+
+```powershell
+python backend/manage.py migrate --noinput
+python backend/manage.py ml_model_status
+python backend/manage.py list_ml_models
+python tests/postgres_ml_experiment_smoke.py
+```
+
+To check a specific prepared package, use `train_ml_models --prepared .research-exports/study-chronological --source-export .research-exports/study-source --protocol chronological --dry-run`. Genuine training and approval require a live eligible cohort, a valid prepared package, explicit operator authorization, and held-out baseline comparisons. [Training commands](docs/ML_MODEL_TRAINING.md) · [Registry operations](docs/ML_MODEL_REGISTRY.md)
+
 Skills, practice, saved answers, and results persist for the same account. Add Python under **My Skills**, then select a published assessment under **Assessments**. **Dashboard**, **Analytics**, **Skill Detail**, and **Competency Passport** show the corresponding recorded performance. The local demo reset applies to browser examples and leaves database records intact. Password recovery and email verification remain unavailable.
 
 To verify retention manually, open Python from **My Skills** before completing an assessment. Risk should be unknown and forecast unavailable. Answer at least half the questions in a published check, submit, then revisit the skill for the measured score, relative index and 7-, 30-, and 90-day projections. Logging practice changes the activity summary and can change the recommendation. Try disabling reassessment in **Assessments → Upcoming** and check that the preference persists. Refresh snapshots explicitly to populate the saved history chart.
@@ -137,6 +148,15 @@ To verify retention manually, open Python from **My Skills** before completing a
 - [ML dataset splitting](docs/ML_DATASET_SPLITTING.md)
 - [ML training readiness](docs/ML_TRAINING_READINESS.md)
 - [ML evaluation strategy](docs/ML_EVALUATION_STRATEGY.md)
+- [Experiment engine](docs/ML_EXPERIMENT_ENGINE.md)
+- [Model training](docs/ML_MODEL_TRAINING.md)
+- [Comparison baselines](docs/ML_BASELINE_MODELS.md)
+- [Model evaluation](docs/ML_MODEL_EVALUATION.md)
+- [Model registry](docs/ML_MODEL_REGISTRY.md)
+- [Model security](docs/ML_MODEL_SECURITY.md)
+- [Invalidation](docs/ML_MODEL_INVALIDATION.md)
+- [Prediction service](docs/ML_PREDICTION_SERVICE.md)
+- [Model card template](docs/ML_MODEL_CARD_TEMPLATE.md)
 - [ML pipeline security](docs/ML_PIPELINE_SECURITY.md)
 - [Retention engine](docs/RETENTION_ENGINE.md)
 - [Retention model](docs/RETENTION_MODEL.md)

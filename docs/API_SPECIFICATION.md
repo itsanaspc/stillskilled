@@ -101,3 +101,9 @@ The track ID refers to a user's tracked skill, while `catalogue_skill` identifie
 `GET assessments/` also accepts `subject` and `topic` with exact labels from the catalogue. Responses include `subject`, `form_group`, `topics` and `learning_objectives`. Legacy forms can have empty metadata. Exposure counts questions assigned in an attempt, including questions assigned in earlier started attempts.
 
 `GET me/research-consent/` returns the caller's `participating`, current `policy_version`, `recorded_policy_version` and `recorded_at`. The last two are null before a decision. `PATCH me/research-consent/` accepts only a JSON boolean `participating` and the current `policy_version`. Session authentication, CSRF and ownership checks apply. There is no participant-level readiness or export API.
+
+## Phase 6.3 experimental assessment prediction
+
+`GET me/skills/{id}/assessment-prediction/` requires an authenticated member and their owned tracked skill. The optional `attempt` query parameter identifies an owned open attempt for that skill. Foreign skills and attempts return 404. Requests are rate limited per account.
+
+Unavailable results return `status: "unavailable"`, a reason, and `prediction: null`. An eligible approved model returns the raw assessment-score prediction, bounded presentation value, target and model version, labelled experimental. The service accepts no caller-supplied score, predictor rows or artifact paths. Observed scores and Phase 5 retention retain their existing endpoints. [Prediction service](ML_PREDICTION_SERVICE.md)

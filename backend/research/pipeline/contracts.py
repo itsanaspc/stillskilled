@@ -299,7 +299,10 @@ CATEGORICAL = tuple(field.name for field in FEATURES if field.dtype == "category
 
 
 def engineer(observation):
-    row = observation.features
+    return engineer_features(observation.features)
+
+
+def engineer_features(row):
     return {
         "baseline_score": row["baseline_score"],
         "baseline_coverage": row["baseline_answered"] / row["baseline_questions"],

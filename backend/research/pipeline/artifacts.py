@@ -179,7 +179,7 @@ def prepare(path, dataset, policy, dataset_version, report, assignments):
     return manifest
 
 
-def verify_prepared(source, original_export):
+def open_prepared(source, original_export):
     path = export_destination(source)
     manifest, _ = read_manifest(path)
     supplied = manifest.pop("signature", None)
@@ -199,8 +199,13 @@ def verify_prepared(source, original_export):
     ):
         raise PipelineError("The source export has changed or is no longer eligible.")
     expected = METADATA_FILES + ROW_FILES if manifest["row_counts"]["prepared"] else METADATA_FILES
-    verified_files(path, manifest, expected)
+    files = verified_files(path, manifest, expected)
     verify_source_is_current(original)
+    return manifest, original, files
+
+
+def verify_prepared(source, original_export):
+    manifest, _, _ = open_prepared(source, original_export)
     return {
         "status": "passed",
         "dataset_id": manifest["dataset_id"],

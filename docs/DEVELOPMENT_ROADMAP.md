@@ -32,8 +32,12 @@ Expands authored assessments across 15 subjects, tracks assigned-question overla
 
 Adds source validation against current consent, a feature registry, exact cutoff and window checks, evaluation partitions, aggregate diagnostics, and reproducible prepared datasets. Empty sources block training. No model fitting is part of this milestone. [Pipeline architecture](ML_PIPELINE_ARCHITECTURE.md)
 
-## Phase 6.3 · Exploratory evaluation
+## Phase 6.3 · Experiment framework
 
-Collect consented comparable repeats and independently reviewed parallel forms. Compare score and time-gap baselines with chronological and user-disjoint holdouts before evaluating any candidate model. [Evaluation strategy](ML_EVALUATION_STRATEGY.md)
+Adds the gated baseline and candidate runner, validation-only selection, one-time holdout confirmation per protocol, signed numeric model artifacts and explicit approval. The live cohort remains blocked and Phase 5 retention continues unchanged. [Experiment engine](ML_EXPERIMENT_ENGINE.md)
+
+## Phase 6.4 · Evidence review and experimental monitoring
+
+Collect consented comparable repeats and independently reviewed parallel forms. Review the first genuine reports by protocol and define monitoring for supported cohorts, drift, and recalibration before wider use. [Evaluation strategy](ML_EVALUATION_STRATEGY.md)
 
 Organisation support, notifications, calibrated predictions, payments and deployment belong to later milestones.

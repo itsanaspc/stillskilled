@@ -88,6 +88,7 @@ AUTH_RATE_LIMITS = {
     "assessment_start": (15, 3600),
     "assessment_submit": (25, 3600),
     "assessment_responses": (240, 300),
+    "assessment_prediction": (20, 60),
 }
 LANGUAGE_CODE = "en-us"
 TIME_ZONE = "UTC"

@@ -1,0 +1,5 @@
+# Consent withdrawal and model invalidation
+
+Research withdrawal or consenting-account erasure updates the existing privacy marker. Registered experiments whose source predates the marker are marked invalidated on the next registry access. Approval and inference check the marker under a database lock and revalidate the dataset; a revoked artifact cannot be selected through a stale cache. Inference does not use a model cache. Manual invalidation and retirement also block serving and further approval.
+
+Operators should stop using affected reports and models, revoke shared access, delete controlled source, prepared and experiment folders, notify authorized custodians to delete copies, and document completion. Retain only minimal lifecycle records and holdout reservations as permitted. Rebuild packages from current consent and use fresh eligible holdouts when considering retraining. Removing a person's row from a file does not remove the influence of that row from an already fitted estimator. Offline copies require operator action. [Research consent](RESEARCH_CONSENT_POLICY.md)
