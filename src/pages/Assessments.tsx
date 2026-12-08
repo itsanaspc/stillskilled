@@ -2,12 +2,15 @@ import { useState, type FormEvent } from 'react'
 import { Link, useSearchParams } from 'react-router'
 import { ClipboardCheck, Clock3 } from 'lucide-react'
 import { Empty, FormError, PageHeader, Panel } from '../components/UI'
+import { RiskLabel } from '../features/retention/RetentionSummary'
 import { Pager, QueryView, useWorkspaceMutation } from '../features/workspace/WorkspaceUI'
 import { useWorkspaceQuery } from '../hooks/useWorkspaceQuery'
 import { assessmentApi, assessmentPath } from '../services/assessmentApi'
+import { retentionPath } from '../services/retentionApi'
 import { getAllWorkspacePages, workspacePath } from '../services/workspaceApi'
 import type { AssessmentAttempt, AssessmentDefinition, AssessmentSchedule } from '../types/assessment'
 import type { Page, TrackedSkill } from '../types/workspace'
+import type { RetentionEstimate } from '../types/retention'
 
 const modes = ['available', 'history', 'upcoming'] as const
 
@@ -74,6 +77,7 @@ function Schedule() {
   const tracks = useWorkspaceQuery<TrackedSkill[]>(workspacePath.portfolio(), getAllWorkspacePages<TrackedSkill>)
   const entries = query.data?.results ?? []
   const preference = useWorkspaceQuery<{ schedule: AssessmentSchedule | null }>(track ? assessmentPath.scheduleDetail(track) : null)
+  const retention = useWorkspaceQuery<RetentionEstimate>(track ? retentionPath.detail(track) : null)
   const selected = preference.data?.schedule
   function submit(event: FormEvent<HTMLFormElement>) {
     event.preventDefault()
@@ -83,6 +87,7 @@ function Schedule() {
       setPage(1)
       query.reload()
       preference.reload()
+      retention.reload()
     })
   }
   return <Panel title="Upcoming reassessments" description="Choose a fixed interval for each skill.">
@@ -102,6 +107,9 @@ function Schedule() {
         {notice && <p role="status" className="success-note">{notice}</p>}
         <button className="button primary" disabled={!track || !preference.data || mutation.pending}>Save schedule</button>
       </form> : <Empty title="Add an active skill to schedule reassessment" />}
+    </QueryView>
+    <QueryView query={retention} label="Loading retention context…">
+      {retention.data && <p><RiskLabel risk={retention.data.risk} /> {retention.data.recommendation?.reason ?? retention.data.risk_reason} Your chosen interval still applies.</p>}
     </QueryView>
     <QueryView query={query}>
       {entries.length ? <>

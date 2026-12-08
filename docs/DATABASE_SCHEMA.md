@@ -36,6 +36,15 @@ Phase 3 adds two partial unique indexes for system and private skill names and a
 
 The migration graph adds `assessments.0001_initial`, `skills.0002_competencyevidence_assessment_result_and_more` and `assessments.0002_postgresql_guards`. The last migration installs triggers on PostgreSQL. Indexes support history, attempt status, and schedule date queries.
 
+## Phase 5 retention schema
+
+| Table | Responsibility and integrity |
+| --- | --- |
+| `retention_retentionconfiguration` | Append-only configuration version, algorithm, assumed half-life, ordered risk thresholds, coverage, recency, comparable attempts, practice gap, change reason and creation time. |
+| `retention_skillretentionsnapshot` | Tracked skill, optional assessment evidence, protected config reference, UTC day, time, bounded index, risk, evidence quality and copied parameters and provenance. Unique per tracked skill and UTC day. |
+
+`retention.0001_initial` creates the tables and constraints. `retention.0002_initial_policy_and_guards` creates the initial configuration and installs PostgreSQL guards. A known snapshot references assessment evidence for the same tracked skill. Source deletion can clear the foreign key, leaving the copied inputs intact. The original grades and competency evidence stay in their existing tables.
+
 ## PostgreSQL verification
 
 Run these commands from the backend directory with the Conda environment active and credentials configured.

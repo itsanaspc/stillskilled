@@ -6,7 +6,7 @@
 
 Track professional skills, log your practice, and measure performance with timed, server-graded assessments. Django sessions protect the PostgreSQL-backed workspace. Sample quizzes, simulated analytics, sample certifications, and the organisation preview remain in separate demo views.
 
-Phase 4 adds a versioned assessment bank, grading, linked evidence, and configurable reassessment. Use the existing database, role, Conda environment, and backend environment file.
+Phase 5 adds experimental retention estimates and practice priorities from qualifying assessment evidence. The measured score remains separate from the relative index. Use the existing database, role, Conda environment, and backend environment file.
 
 ## Set up on Windows 11
 
@@ -65,6 +65,7 @@ python -m ruff check backend
 python -m ruff format --check backend
 python backend/manage.py check
 python backend/manage.py makemigrations --check --dry-run
+python backend/manage.py migrate --check
 Push-Location backend
 python manage.py test --settings=config.settings.test
 Pop-Location
@@ -78,7 +79,11 @@ The Django and browser test suites select isolated SQLite settings explicitly. T
 
 For the controlled PostgreSQL assessment smoke test, run `python tests/postgres_assessment_smoke.py` after migrating and seeding. It uses the existing development database, checks concurrent submission and database guards, then removes its two synthetic accounts and their records.
 
+Run `python tests/postgres_retention_smoke.py` to verify concurrent snapshot generation and evidence protection on the same database. Its synthetic records are also removed. The snapshot command is optional for live estimates. Run `python backend/manage.py refresh_retention --dry-run` to see eligible captures, then `python backend/manage.py refresh_retention` to record the first snapshot per active skill that UTC day.
+
 Skills, practice, saved answers, and results persist for the same account. Add Python under **My Skills**, then select a published assessment under **Assessments**. **Dashboard**, **Analytics**, **Skill Detail**, and **Competency Passport** show the corresponding recorded performance. The local demo reset applies to browser examples and leaves database records intact. Password recovery and email verification remain unavailable.
+
+To verify retention manually, open Python from **My Skills** before completing an assessment. Risk should be unknown and forecast unavailable. Answer at least half the questions in a published check, submit, then revisit the skill for the measured score, relative index and 7-, 30-, and 90-day projections. Logging practice changes the activity summary and can change the recommendation. Try disabling reassessment in **Assessments → Upcoming** and check that the preference persists. Refresh snapshots explicitly to populate the saved history chart.
 
 ## Documentation
 
@@ -100,6 +105,11 @@ Skills, practice, saved answers, and results persist for the same account. Add P
 - [Grading engine](docs/GRADING_ENGINE.md)
 - [Assessment security](docs/ASSESSMENT_SECURITY.md)
 - [Assessment validation plan](docs/ASSESSMENT_VALIDATION_PLAN.md)
+- [Retention engine](docs/RETENTION_ENGINE.md)
+- [Retention model](docs/RETENTION_MODEL.md)
+- [Retention evidence policy](docs/RETENTION_EVIDENCE_POLICY.md)
+- [Recommendations](docs/RECOMMENDATION_ENGINE.md)
+- [Retention validation plan](docs/RETENTION_VALIDATION_PLAN.md)
 - [Security plan](docs/SECURITY_PLAN.md)
 - [Development roadmap](docs/DEVELOPMENT_ROADMAP.md)
 - [AI strategy](docs/AI_STRATEGY.md)

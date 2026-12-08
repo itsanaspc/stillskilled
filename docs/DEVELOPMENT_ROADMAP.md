@@ -22,10 +22,10 @@ Adds a versioned starter question bank, server-timed attempts, deterministic gra
 
 ## Phase 5 · Skill decay intelligence
 
-Collect repeated, comparable assessment observations. Define a validated retention outcome, then assess transparent baselines with time-based holdouts, uncertainty and abstention when evidence is sparse. Keep recorded practice, self-report, measured results and any estimated retention distinct.
+Adds an uncalibrated exponential baseline with abstention, traceable evidence quality, illustrative risk bands, forecasts, explained recommendations, versioned configuration and explicitly captured history. Recorded practice, self-report, measured results and estimated retention remain distinct.
 
 ## Phase 6 · AI and machine learning
 
-Evaluate model-based estimates only against reviewed Phase 5 baselines. Any generated assessment content requires human review, versioned rubrics, and separate validation before publication. Isolated practical execution requires a separate security design and review.
+Collect consenting, comparable repeated assessment observations. Evaluate candidate models against score and time-gap baselines with chronological and user-disjoint holdouts, coverage reporting and bias checks. Generated questions require human review and versioned rubrics. Isolated practical execution requires a separate security design and review. [Validation plan](RETENTION_VALIDATION_PLAN.md)
 
-Organisation support, notifications, predictive analytics, payments and deployment belong to later milestones.
+Organisation support, notifications, calibrated predictions, payments and deployment belong to later milestones.

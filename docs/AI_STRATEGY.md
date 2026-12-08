@@ -1,6 +1,6 @@
 # AI strategy
 
-StillSkilled reports actual practice activity in the personal workspace. The browser-local demo includes a simulated refresh indicator inherited from Phase 1. Its values apply to examples only.
+StillSkilled reports actual practice activity and assessment performance. Phase 5 adds a deterministic, uncalibrated retention baseline with provenance and explicit unknown states. The browser-local demo's simulated refresh indicator applies to examples only. [Retention model](RETENTION_MODEL.md)
 
 ## Demo methodology
 
@@ -17,4 +17,4 @@ Demo score trends use the latest sample assessment per skill at each weekly chec
 
 Define a measurable outcome first, such as a lower score on a repeated practical assessment with a consistent rubric. Establish a consented longitudinal dataset and record the age, quality and type of the available evidence. Compare models against simple time-gap and historical-score baselines using forward-in-time evaluation. Check calibration, difficulty drift, group performance and missing-data behaviour. Use held-out results to select thresholds, document uncertainty, and design an abstention path where evidence is sparse. Provide transparent drivers and let learners correct their practice records. Keep human review for decisions with consequences for employees or students.
 
-Training jobs, model inference, and external AI services are outside the Phase 3.5 release.
+Phase 6 research should use consented outcomes, chronological and user-level holdouts, reviewed outcomes and baselines, and tracked question exposure. Training, inference and external AI services are outside Phase 5. [Retention validation plan](RETENTION_VALIDATION_PLAN.md)

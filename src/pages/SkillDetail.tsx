@@ -4,6 +4,7 @@ import { Link, useParams } from 'react-router'
 import { Metric, PageHeader, Panel } from '../components/UI'
 import { EvidencePanel } from '../features/skills/EvidencePanel'
 import { AssessmentHistory } from '../features/assessments/AssessmentHistory'
+import { RetentionDetails } from '../features/retention/RetentionDetails'
 import { EditCustomDialog, EditPortfolioDialog } from '../features/skills/SkillEditor'
 import { dateTimeLabel, formatMinutes, proficiencyLabel } from '../features/workspace/display'
 import { ConfirmAction, QueryView } from '../features/workspace/WorkspaceUI'
@@ -49,6 +50,7 @@ export default function SkillDetail() {
         </Panel>
         <EvidencePanel key={tracked.id} tracked={tracked} />
         <AssessmentHistory track={tracked.id} chart />
+        <RetentionDetails key={'retention-' + tracked.id} track={tracked.id} />
         {dialog === 'profile' && <EditPortfolioDialog tracked={tracked} onClose={() => setDialog(undefined)} onSave={() => saved('Skill updated.')} />}
         {dialog === 'custom' && <EditCustomDialog skill={tracked.skill} onClose={() => setDialog(undefined)} onSave={() => saved('Private skill updated.')} />}
         {dialog === 'archive' && <ConfirmAction title={tracked.is_archived ? 'Restore this skill?' : 'Archive this skill?'}

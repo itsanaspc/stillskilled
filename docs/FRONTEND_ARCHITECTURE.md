@@ -21,6 +21,8 @@ StillSkilled uses React, TypeScript and React Router in declarative mode. Vite s
 
 The dashboard and analytics derive display values from the same skill, practice and result records. Filters and form state remain at the page or component level. The app offers a recovery reset when workspace storage cannot be read. Multiple open tabs may display different snapshots until reloaded. The local service assumes a single active user session and provides no transactional cross-tab access.
 
-## Future API adapter
+## Live API adapter
 
 Live workspace pages consume typed services using the same-origin API client. `assessmentApi.ts` handles the assessment catalogue, attempts, results and schedule. The attempt page loads saved responses and uses the server time with a monotonic browser countdown. The grading API owns the rubric and the actual submission deadline. Browser-local answer keys are confined to the existing simulated quizzes on the demo route.
+
+`retentionApi.ts` provides the retention read paths. Portfolio and Passport request the visible tracked IDs in one call. Shared panels show separate risk, evidence quality, assumptions and recommendations. Skill Detail and Analytics visualize real saved dates. The forecast shows three modeled horizons. Chart values are also available as text. Sample retention remains in Demo Analytics.

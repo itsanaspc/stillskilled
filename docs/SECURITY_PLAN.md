@@ -32,6 +32,12 @@ The built-in limits cover application attempts. A future ingress should supply a
 - Starts, saves and submissions are rate-limited per account. The server controls expiry. Row locks serialize grading, and the grade, evidence and schedule update share a transaction.
 - PostgreSQL protects published snapshots and assessment evidence provenance at the database boundary. Platform admin authoring is restricted to authorized staff. [Assessment security](ASSESSMENT_SECURITY.md) · [Validation plan](ASSESSMENT_VALIDATION_PLAN.md)
 
+## Phase 5 retention controls
+
+- Member queries reuse account-scoped tracked skills. Live reads use private cache headers and produce no writes. History and forecast for foreign tracks return 404. Responses omit assessment answer keys and practice notes.
+- Authorized platform administrators can add validated configuration versions. PostgreSQL protects historical configuration and snapshot inputs. Ordered row locks and a unique UTC-day key protect concurrent snapshot generation.
+- Retention indices are planning estimates. Profile evidence, measured assessment performance, practice and estimated retention remain separate.
+
 ## Future controls
 
 - Establish account recovery, email verification, delivery abuse protections and admin MFA.

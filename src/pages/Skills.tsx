@@ -3,6 +3,8 @@ import { Archive, ArchiveRestore, Pencil, Plus, Search } from 'lucide-react'
 import { Link } from 'react-router'
 import { Empty, PageHeader } from '../components/UI'
 import { AddSkillDialog, CategoryOptions, EditPortfolioDialog, useCategories } from '../features/skills/SkillEditor'
+import { RetentionCell } from '../features/retention/RetentionSummary'
+import { useRetentionRows } from '../features/retention/useRetentionRows'
 import { dateTimeLabel, proficiencyLabel } from '../features/workspace/display'
 import { ConfirmAction, Pager, QueryView } from '../features/workspace/WorkspaceUI'
 import { useWorkspaceQuery } from '../hooks/useWorkspaceQuery'
@@ -21,6 +23,7 @@ export default function Skills() {
   const [status, setStatus] = useState('')
   const categories = useCategories()
   const portfolio = useWorkspaceQuery<Page<TrackedSkill>>(workspacePath.portfolio({ q: search, category, status: scope, sort, page }))
+  const retention = useRetentionRows(portfolio.data?.results.map((row) => row.id) ?? [])
 
   function saved(message: string) {
     setStatus(message)
@@ -29,6 +32,7 @@ export default function Skills() {
     setArchiving(undefined)
     setPage(1)
     portfolio.reload()
+    retention.reload()
   }
 
   return <>
@@ -45,11 +49,12 @@ export default function Skills() {
       <QueryView query={portfolio}>
         {portfolio.data && (portfolio.data.results.length ? <>
           <div className="table-scroll" tabIndex={0} role="region" aria-label="Skill portfolio table">
-            <table><thead><tr><th>Skill</th><th>Self-reported proficiency</th><th>Priority</th><th>Last practice</th><th>Actions</th></tr></thead>
+            <table><thead><tr><th>Skill</th><th>Self-reported proficiency</th><th>Priority</th><th>Last practice</th><th>Retention</th><th>Actions</th></tr></thead>
               <tbody>{portfolio.data.results.map((tracked) => <tr key={tracked.id}>
                 <td><Link className="cell-title" to={'/skills/' + tracked.id}>{tracked.skill.name}</Link><small>{tracked.skill.category.name}{tracked.is_archived && ' · Archived'}{tracked.skill.source === 'private' && ' · Private'}</small></td>
                 <td>{proficiencyLabel(tracked.proficiency)}</td><td className="priority-label">{tracked.priority}</td>
                 <td>{dateTimeLabel(tracked.last_practised_at)}</td>
+                <td className="retention-cell"><RetentionCell row={retention.byTrack.get(tracked.id)} loading={retention.loading} unavailable={Boolean(retention.error)} /></td>
                 <td><div className="row-actions">
                   <button className="icon-button" aria-label={'Edit ' + tracked.skill.name} onClick={() => setEditing(tracked)}><Pencil size={16} /></button>
                   <button className="icon-button" aria-label={(tracked.is_archived ? 'Restore ' : 'Archive ') + tracked.skill.name} onClick={() => setArchiving(tracked)}>{tracked.is_archived ? <ArchiveRestore size={16} /> : <Archive size={16} />}</button>

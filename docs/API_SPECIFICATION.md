@@ -79,3 +79,18 @@ All paths below are relative to `/api/v1/`. The existing Django session and CSRF
 `question_id` is the question version ID from the attempt. An answer is an option ID (including for true/false), an array of distinct option IDs, a short string, or `null` for clearing an answer. Format is checked against the question. Results and dashboards read the original published version. The existing dashboard adds an `assessments` summary. The existing evidence response adds an `assessment` field with origin metadata for assessment-derived entries. Evidence creation remains self-report only.
 
 The API returns 400 for invalid fields or answers, 403 for missing authentication or failing CSRF, 404 for unavailable assessments or unowned objects, 409 for expired attempts or conflicting state, and 429 for rate limits. An expired response includes `code: "attempt_expired"`.
+
+## Phase 5 retention API
+
+All routes below are read-only and require an authenticated session. The prefix is `/api/v1/`. Collection routes use `page` and `page_size` with the standard page envelope.
+
+| Path | Purpose |
+| --- | --- |
+| `GET me/retention/` | Paginated live estimates for active tracks. `ids` accepts up to 100 comma-separated tracked IDs and returns the caller's matching tracks, including archived status for a match. |
+| `GET me/retention/summary/` | Active risk counts, configuration and five priority recommendations. |
+| `GET me/retention/recommendations/` | Paginated deterministic recommendations with stable priorities and reasons. |
+| `GET me/skills/{id}/retention/` | Track estimate, calculation date, config and assumptions, evidence provenance, practice, schedule and recommendation. |
+| `GET me/skills/{id}/retention/history/` | Daily captures newest first, with timestamp, configuration, index, recorded inputs and whether the evidence reference is still available. |
+| `GET me/skills/{id}/retention/forecast/` | Estimated 7-, 30- and 90-day indices, threshold crossing dates and assumptions. |
+
+The track ID refers to a user's tracked skill, while `catalogue_skill` identifies its skill in the catalogue. Estimated `index` uses a 0–100 scale. The measured percentage is `baseline.score` with distinct result provenance. An insufficient estimate returns `index: null`, `risk: "unknown"`, `quality: "insufficient"`, no baseline, and empty forecast arrays. Archived tracks retain visible history and have no current estimate. Private responses return 403 without a session, 404 for a foreign or missing tracked ID, and 400 for malformed filters. There are no API mutations for this feature.

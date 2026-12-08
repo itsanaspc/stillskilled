@@ -8,13 +8,13 @@ const axis = { fill: 'var(--muted)', fontSize: 12 }
 
 interface Point { date: string; [key: string]: string | number | null }
 
-export function TrendChart({ data, field = 'competency', label = 'Competency', percent = true, bars = false }: {
-  data: Point[]; field?: string; label?: string; percent?: boolean; bars?: boolean
+export function TrendChart({ data, field = 'competency', label = 'Competency', percent = true, scale100 = percent, bars = false }: {
+  data: Point[]; field?: string; label?: string; percent?: boolean; scale100?: boolean; bars?: boolean
 }) {
   if (!data.some((point) => typeof point[field] === 'number')) return <Empty title="No assessment evidence in this period" />
   const tick = (value: number) => percent ? value + '%' : String(value)
   const x = <XAxis dataKey="date" axisLine={false} tickLine={false} tick={axis} tickMargin={10} minTickGap={24} />
-  const y = <YAxis axisLine={false} tickLine={false} tick={axis} width={42} domain={percent ? [0, 100] : [0, 'auto']} tickFormatter={tick} allowDecimals={false} />
+  const y = <YAxis axisLine={false} tickLine={false} tick={axis} width={42} domain={scale100 ? [0, 100] : [0, 'auto']} tickFormatter={tick} allowDecimals={false} />
   const grid = <CartesianGrid vertical={false} stroke="var(--border)" strokeDasharray="4 4" />
   const tooltip = <Tooltip contentStyle={tooltipStyle} itemStyle={{ color: 'var(--text)' }} formatter={(value) => [typeof value === 'number' ? tick(value) : '—', label]} />
   return <div className="chart" aria-label={label}>

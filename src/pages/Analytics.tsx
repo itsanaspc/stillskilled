@@ -2,6 +2,8 @@ import { useState } from 'react'
 import { Link } from 'react-router'
 import { Empty, PageHeader, Panel } from '../components/UI'
 import { TrendChart } from '../components/Charts'
+import { RetentionTrend } from '../features/retention/RetentionDetails'
+import { RetentionSummary } from '../features/retention/RetentionSummary'
 import { chartWeeks, formatMinutes } from '../features/workspace/display'
 import { QueryView } from '../features/workspace/WorkspaceUI'
 import { useWorkspaceQuery } from '../hooks/useWorkspaceQuery'
@@ -45,6 +47,7 @@ export default function Analytics() {
         </>}
       </QueryView>
     </Panel>
+    {skill ? <RetentionTrend key={skill} track={skill} /> : <RetentionSummary />}
     <QueryView query={query} label="Loading practice analytics…">
       {query.data && <>
         <div className="two-col">
