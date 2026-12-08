@@ -26,6 +26,7 @@ def export_destination(value):
     target = Path(value).absolute()
     if (
         root.resolve() != root
+        or ".." in target.parts
         or target.parent.resolve() != root
         or not re.fullmatch(r"[A-Za-z0-9][A-Za-z0-9_-]{0,79}", target.name)
     ):
@@ -105,11 +106,7 @@ def export_dataset(path, now, skill=None):
     return report.report()
 
 
-def check_export(path):
-    manifest_file = path / "manifest.json"
-    if manifest_file.resolve() != manifest_file:
-        raise ValueError("Linked manifests are not allowed.")
-    manifest = json.loads(manifest_file.read_text(encoding="utf-8"))
+def require_current_export(manifest):
     generated = parse_datetime(manifest["generated_at"])
     if generated is None or timezone.is_naive(generated) or generated > timezone.now():
         raise ValueError("Invalid generation timestamp in export manifest.")
@@ -122,6 +119,15 @@ def check_export(path):
         or manifest["eligibility_version"] != ELIGIBILITY_VERSION
     ):
         raise ValueError("Export uses a different schema or eligibility policy. Regenerate.")
+    return generated
+
+
+def check_export(path):
+    manifest_file = path / "manifest.json"
+    if manifest_file.resolve() != manifest_file:
+        raise ValueError("Linked manifests are not allowed.")
+    manifest = json.loads(manifest_file.read_text(encoding="utf-8"))
+    require_current_export(manifest)
     for name in ("features.csv", "labels.csv", "dictionary.json"):
         file = path / name
         if file.resolve() != file or digest(file) != manifest["sha256"][name]:

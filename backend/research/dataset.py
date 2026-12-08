@@ -258,6 +258,12 @@ class Readiness:
 
 
 def build_dataset(now, report, skill=None):
+    for features, label, _ in build_dataset_with_lineage(now, report, skill):
+        yield features, label
+
+
+def build_dataset_with_lineage(now, report, skill=None):
+    """Reuse eligibility and expose exact lineage to authorized server-side preparation only."""
     events = consenting_events(now)
     last_pk = 0
     while cohort := list(
@@ -302,4 +308,16 @@ def build_dataset(now, report, skill=None):
             )
             features, label = rows_for_pair(baseline, attempt, activity)
             report.include(features)
-            yield features, label
+            yield (
+                features,
+                label,
+                {
+                    "baseline_attempt": baseline.pk,
+                    "followup_attempt": attempt.pk,
+                    "window_start": baseline.started_at.astimezone(UTC),
+                    "baseline_end": baseline.completed_at.astimezone(UTC),
+                    "cutoff": attempt.started_at.astimezone(UTC),
+                    "label_at": attempt.result.completed_at.astimezone(UTC),
+                    "scope": baseline.assessment_version.snapshot["scope"],
+                },
+            )

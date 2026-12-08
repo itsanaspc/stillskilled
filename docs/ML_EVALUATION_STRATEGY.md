@@ -1,0 +1,7 @@
+# Phase 6.3 evaluation strategy
+
+After collecting qualifying longitudinal observations, verify that the population, skill coverage and outcome variation support the research question. Start with persistence of the last observed score, then a training-set mean and a transparent elapsed-time baseline. Regularized linear regression is a later comparison baseline. Consider Ridge Regression, Random Forest Regressor and Gradient Boosting Regressor only after the simple baselines and partitions are fixed.
+
+Use a prepared package that passes current consent and integrity verification. Read `features.csv`, `labels.csv` and `groups.csv` in the same manifest-defined order. Supply the explicit partition from the grouping file. Never pass the grouping table to a predictor. Fit preprocessing and model selection inside the training partitions. Reserve test labels for the final comparison.
+
+Use MAE and RMSE in assessment percentage points. Report R-squared where target variation makes it meaningful and compare error with the simplest baseline. Examine performance across skills, elapsed-time bands and user-disjoint evaluation. Assess participant concentration, missingness and full question overlap. Report uncertainty at the participant level and suppress groups that would disclose small cohorts. Keep results scoped to the observed comparable quiz outcome. No candidate has been trained or scored in Phase 6.2. [Dataset splitting](ML_DATASET_SPLITTING.md)

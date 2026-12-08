@@ -44,6 +44,12 @@ The built-in limits cover application attempts. A future ingress should supply a
 - Consent writes use session authentication, CSRF, the current policy and the caller's account. Research admin can review events and view aggregate counts. The API exposes neither export files nor participant-level readiness.
 - Explicit management commands write pseudonymized features and labels only to a new ignored export directory. Custodians check package integrity and consent invalidations before use. Withdrawals and erasure mark older copies for deletion. [Research consent](RESEARCH_CONSENT_POLICY.md) · [Dataset operations](DATASET_READINESS.md)
 
+## Phase 6.2 preparation controls
+
+- Local commands verify policies, consent invalidation and file integrity, then match rows to the authorized database cohort. Recomputed hashes alone cannot authorize changed records.
+- Reports suppress small distribution cells. Predictor files omit identifiers and follow-up data. Prepared packages have a signed manifest and require the original source to be revalidated before reuse.
+- Commands accept only bounded CSV and JSON in the private export location. Preparation writes only on explicit operator request. Invalidation and deletion rules apply to both source and derived packages. [Pipeline security](ML_PIPELINE_SECURITY.md)
+
 ## Future controls
 
 - Establish account recovery, email verification, delivery abuse protections and admin MFA.

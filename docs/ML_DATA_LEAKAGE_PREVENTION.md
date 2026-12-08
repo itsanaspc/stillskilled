@@ -1,4 +1,4 @@
-# Preventing leakage in Phase 6.2 evaluation
+# Preventing leakage in the preparation pipeline
 
 At prediction time, use only data available before follow-up start. The pipeline checks practice event, creation and last edit timestamps. A late upload or a row edited after cutoff is omitted because the current database cannot reconstruct its former value. Deleted rows cannot be reconstructed. Treat unknown practice as unobserved.
 
@@ -9,3 +9,5 @@ At prediction time, use only data available before follow-up start. The pipeline
 - Compare with the last score and a simple time-gap baseline. Report percentage-point MAE, error by gap, coverage and participant-level uncertainty if the data supports it. Assess selection and missingness before interpreting performance.
 
 Phase 6.1 does not train a model or estimate model accuracy. [Existing retention validation plan](RETENTION_VALIDATION_PLAN.md)
+
+Phase 6.2 implements source reconciliation, predictor allowlisting, exact temporal windows and split overlap audits. It keeps question overlap in diagnostics and leaves preprocessing unfitted. An empty dataset has no applicable split audit and the training gate stays blocked. [Dataset splitting](ML_DATASET_SPLITTING.md) · [Preprocessing](ML_PREPROCESSING.md)

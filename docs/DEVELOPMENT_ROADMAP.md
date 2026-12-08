@@ -28,8 +28,12 @@ Adds an uncalibrated exponential baseline with abstention, traceable evidence qu
 
 Expands authored assessments across 15 subjects, tracks assigned-question overlap, and adds research opt-in, reproducible eligibility rules, aggregate readiness and explicit pseudonymized exports. Expert review and empirical assessment validation remain open. [Assessment expansion](ASSESSMENT_EXPANSION.md) · [Data foundation](ML_DATA_FOUNDATION.md)
 
-## Phase 6.2 · Evaluation and calibration
+## Phase 6.2 · Secure ML dataset preparation
 
-Collect consented, comparable repeats and independently reviewed parallel forms. Evaluate simple score and time-gap baselines with chronological and user-disjoint holdouts, coverage reporting and bias checks. Model work depends on a suitable observed dataset and explicit validation criteria. [Validation plan](RETENTION_VALIDATION_PLAN.md)
+Adds source validation against current consent, a feature registry, exact cutoff and window checks, evaluation partitions, aggregate diagnostics, and reproducible prepared datasets. Empty sources block training. No model fitting is part of this milestone. [Pipeline architecture](ML_PIPELINE_ARCHITECTURE.md)
+
+## Phase 6.3 · Exploratory evaluation
+
+Collect consented comparable repeats and independently reviewed parallel forms. Compare score and time-gap baselines with chronological and user-disjoint holdouts before evaluating any candidate model. [Evaluation strategy](ML_EVALUATION_STRATEGY.md)
 
 Organisation support, notifications, calibrated predictions, payments and deployment belong to later milestones.

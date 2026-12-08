@@ -6,7 +6,7 @@
 
 Track professional skills, log your practice, and measure performance with timed, server-graded assessments. Django sessions protect the PostgreSQL-backed workspace. Sample quizzes, simulated analytics, sample certifications, and the organisation preview remain in separate demo views.
 
-Phase 6.1 expands the assessment bank and adds optional research participation and a controlled longitudinal export. Phase 5 retention estimates remain experimental and separate from measured scores. Use the existing database, role, Conda environment, and backend environment file.
+Phase 6.2 validates consented research exports and prepares leakage-audited datasets for future experiments. The member workspace continues to report measured scores and experimental Phase 5 retention separately. Use the existing database, role, Conda environment, and backend environment file.
 
 ## Set up on Windows 11
 
@@ -85,6 +85,21 @@ Run `python tests/postgres_retention_smoke.py` to verify concurrent snapshot gen
 
 Run `python tests/postgres_research_smoke.py` to check the Phase 6.1 guards, consent and exposure on PostgreSQL. Synthetic writes roll back. Check aggregate readiness with `python backend/manage.py ml_data_readiness` or `python backend/manage.py export_ml_dataset --dry-run`. An authorized operator can explicitly export to a new subdirectory of `.research-exports`. [Export commands](docs/DATASET_READINESS.md)
 
+### Optional research preparation
+
+```powershell
+conda activate skillexpiry
+python -m pip install --only-binary=:all: -r backend/requirements-ml.txt
+python -m pip check
+python tests/postgres_ml_pipeline_smoke.py
+python backend/manage.py validate_ml_dataset --source .research-exports/pilot-001
+python backend/manage.py ml_dataset_diagnostics --source .research-exports/pilot-001
+python backend/manage.py ml_training_readiness --source .research-exports/pilot-001 --protocol chronological
+python backend/manage.py prepare_ml_dataset --source .research-exports/pilot-001 --dry-run
+```
+
+Use a Phase 6.1 source export before running the last four commands. To save a prepared package, supply a new `--output` directory inside `.research-exports`. No eligible rows means metadata only. The package contains no fitted preprocessing or model artifacts. [Operator workflow](docs/DATASET_READINESS.md)
+
 Skills, practice, saved answers, and results persist for the same account. Add Python under **My Skills**, then select a published assessment under **Assessments**. **Dashboard**, **Analytics**, **Skill Detail**, and **Competency Passport** show the corresponding recorded performance. The local demo reset applies to browser examples and leaves database records intact. Password recovery and email verification remain unavailable.
 
 To verify retention manually, open Python from **My Skills** before completing an assessment. Risk should be unknown and forecast unavailable. Answer at least half the questions in a published check, submit, then revisit the skill for the measured score, relative index and 7-, 30-, and 90-day projections. Logging practice changes the activity summary and can change the recommendation. Try disabling reassessment in **Assessments → Upcoming** and check that the preference persists. Refresh snapshots explicitly to populate the saved history chart.
@@ -116,6 +131,13 @@ To verify retention manually, open Python from **My Skills** before completing a
 - [Dataset readiness](docs/DATASET_READINESS.md)
 - [Research data dictionary](docs/ML_DATA_DICTIONARY.md)
 - [Data leakage prevention](docs/ML_DATA_LEAKAGE_PREVENTION.md)
+- [ML pipeline architecture](docs/ML_PIPELINE_ARCHITECTURE.md)
+- [ML feature engineering](docs/ML_FEATURE_ENGINEERING.md)
+- [ML preprocessing](docs/ML_PREPROCESSING.md)
+- [ML dataset splitting](docs/ML_DATASET_SPLITTING.md)
+- [ML training readiness](docs/ML_TRAINING_READINESS.md)
+- [ML evaluation strategy](docs/ML_EVALUATION_STRATEGY.md)
+- [ML pipeline security](docs/ML_PIPELINE_SECURITY.md)
 - [Retention engine](docs/RETENTION_ENGINE.md)
 - [Retention model](docs/RETENTION_MODEL.md)
 - [Retention evidence policy](docs/RETENTION_EVIDENCE_POLICY.md)
