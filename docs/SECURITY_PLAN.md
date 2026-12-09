@@ -71,3 +71,9 @@ Learning plans and feedback are private account data for operational personaliza
 ## Recalla AI boundary
 
 Recalla uses Django-only provider secrets, explicit provider-specific opt-in, authenticated and CSRF-protected writes, and separate PostgreSQL quotas and concurrency controls. Users can delete chat history. Completed account facts and review links are assembled server-side. Active assessments suspend new replies and informal exercise reveals. The browser displays model output as restricted Markdown text. See [Recalla security](RECALLA_SECURITY.md) and [Recalla privacy](RECALLA_PRIVACY.md).
+
+## Phase 7 tenant controls
+
+The organisation app uses tenant-scoped membership authorization, role policies, object filters and PostgreSQL relationship guards. Invitation claims are single-use and require independent identity confirmation before activation. Reports use current evidence grants and no-store responses. CSV cells that could be interpreted as formulas are neutralized and export work is audited. Recalla, research records and personal practice data remain account-scoped.
+
+[Multi-tenancy security](MULTI_TENANCY_SECURITY.md) · [Organisation privacy](ORGANISATION_PRIVACY.md)

@@ -24,7 +24,7 @@ export default function Landing() {
           <p className="eyebrow"><span /> Competency intelligence</p>
           <h1>{brandCopy.taglineLines[0]}<br /> <em>{brandCopy.taglineLines[1]}</em></h1>
           <p>{brandCopy.currentDescription}</p>
-          <div className="hero-actions"><Link className="button primary" to="/dashboard">Open personal workspace</Link><Link className="button secondary" to="/organisation">View organisation preview</Link></div>
+          <div className="hero-actions"><Link className="button primary" to="/dashboard">Open personal workspace</Link><Link className="button secondary" to="/organisation">Open organisation workspace</Link></div>
           <small>Saved skills and practice · Server-graded assessments</small>
         </div>
         <div className="hero-preview">
@@ -55,7 +55,7 @@ export default function Landing() {
     <section className="wrap landing-section" id="use-cases"><p className="eyebrow">Use cases</p><h2>From personal growth to team readiness.</h2>
       <div className="use-grid">
         <article><UserRound /><h3>Individuals</h3><p>Keep technical skills current and build a portfolio of practice and self-reported evidence.</p><Link to="/passport">Explore the competency passport</Link></article>
-        <article><Building2 /><h3>Organisations</h3><p>Review the prototype competency matrix and identify departmental training priorities.</p><Link to="/organisation">Explore the organisation preview</Link></article>
+        <article><Building2 /><h3>Organisations</h3><p>Define team competencies, review shared assessment evidence and plan learning priorities.</p><Link to="/organisation">Explore organisation workspaces</Link></article>
         <article><GraduationCap /><h3>Education</h3><p>Explore how recurring assessments and practice logs could support ongoing learning.</p><Link to="/assessments/demo">Explore demo assessments</Link></article>
       </div>
     </section>

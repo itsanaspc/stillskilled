@@ -97,6 +97,8 @@ createRoot(document.getElementById('root')!).render(
             <Route path="passport" element={<Passport />} />
             <Route path="passport/demo" element={<DemoPassport />} />
             <Route path="organisation" element={<Organisation />} />
+            <Route path="organisation/join" element={<Organisation />} />
+            <Route path="organisation/:orgId/:section?" element={<Organisation />} />
             <Route path="settings" element={<Settings />} />
           </Route>
         </Route>

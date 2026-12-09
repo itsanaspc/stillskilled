@@ -6,7 +6,7 @@
 
 StillSkilled is an intelligent competency management platform designed to help individuals and organisations track professional skills, evaluate proficiency, identify potential skill deterioration and recommend timely practice to maintain competency.
 
-The current workspace supports skill tracking, practice logs, self-reported proficiency, timed server-graded assessments, dated evidence and experimental retention estimates. Calibrated predictions and operational organisation management are planned capabilities.
+The current workspace supports skill tracking, practice logs, self-reported proficiency, timed server-graded assessments, dated evidence and experimental retention estimates. Organisation workspaces support teams, versioned competency requirements and member-controlled evidence sharing. Calibrated predictions remain a planned capability.
 
 ## Phase 1 scope
 
@@ -33,4 +33,4 @@ Accounts, portfolios, practice records, and self-reported evidence persist in Po
 
 Members can complete timed assessments for tracked catalogue skills, review scored attempts and schedule reassessment. The dashboard, analytics, skill details and passport show account-specific results and provenance.
 
-Self-reported levels and practice activity are independent from recorded assessment performance. Assessment evidence links to the original result and rubric. Demo quizzes, simulated analytics, sample certifications, and the organisation preview use separate browser-local records. Email, notifications, and data sharing are future capabilities.
+Self-reported levels and practice activity are independent from recorded assessment performance. Assessment evidence links to the original result and rubric. Demo quizzes, simulated analytics and sample certifications use separate browser-local records. Email, notifications, and data sharing are future capabilities.

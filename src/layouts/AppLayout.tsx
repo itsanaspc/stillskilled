@@ -4,6 +4,8 @@ import { Link, NavLink, Outlet, useLocation } from 'react-router'
 import { Brand, ThemeToggle } from '../components/UI'
 import { useAuth } from '../hooks/useAuth'
 import { RecallaHost } from '../features/recalla/RecallaHost'
+import { WorkspaceSwitcher } from '../features/organisations/WorkspaceSwitcher'
+import '../pages/organisation.css'
 
 const links = [
   { to: '/dashboard', name: 'Overview', icon: LayoutDashboard },
@@ -13,7 +15,7 @@ const links = [
   { to: '/learning', name: 'Learning Plan', icon: BookOpenCheck },
   { to: '/analytics', name: 'Analytics', icon: BarChart3 },
   { to: '/passport', name: 'Competency Passport', icon: ShieldCheck },
-  { to: '/organisation', name: 'Organisation preview', icon: Building2 },
+  { to: '/organisation', name: 'Organisations', icon: Building2 },
   { to: '/settings', name: 'Settings', icon: Settings },
 ]
 
@@ -95,8 +97,9 @@ export function AppLayout() {
     <div className="app-body" inert={mobile}>
       <header className="topbar">
         <div className="topbar-start"><button ref={menuButton} className="icon-button mobile-menu" aria-label="Open navigation" aria-expanded={mobile} aria-controls="workspace-navigation" onClick={() => setMobile(true)}><Menu /></button>
-          <span className="breadcrumb">Workspace <span>/</span> <strong>{current?.name ?? (/^\/recalla(?:\/|$)/.test(pathname) ? 'Recalla AI' : 'Demo')}</strong></span></div>
-        <div className="topbar-actions">{/^\/organisation(\/|$)|\/demo(\/|$)/.test(pathname) && <span className="badge demo-badge">Simulated data</span>}<ThemeToggle /><Link to="/settings" aria-label="Profile settings" className="avatar">{initials || 'D'}</Link><SignOutButton /></div>
+          {!/^\/organisation(?:\/|$)/.test(pathname) && <span className="breadcrumb">Workspace <span>/</span> <strong>{current?.name ?? (/^\/recalla(?:\/|$)/.test(pathname) ? 'Recalla AI' : 'Demo')}</strong></span>}
+          <WorkspaceSwitcher /></div>
+        <div className="topbar-actions">{/\/demo(\/|$)/.test(pathname) && <span className="badge demo-badge">Simulated data</span>}<ThemeToggle /><Link to="/settings" aria-label="Profile settings" className="avatar">{initials || 'D'}</Link><SignOutButton /></div>
       </header>
       <main id="main-content" className="workspace" tabIndex={-1}><Outlet /><RecallaHost suspended={mobile} /></main>
     </div>

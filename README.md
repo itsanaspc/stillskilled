@@ -4,7 +4,7 @@
 
 **StillSkilled – Intelligent Skill Retention and Competency Management Platform**
 
-Track professional skills, log your practice, and measure performance with timed, server-graded assessments. Django sessions protect the PostgreSQL-backed workspace. Sample quizzes, simulated analytics, sample certifications, and the organisation preview remain in separate demo views.
+Track professional skills, log your practice, and measure performance with timed, server-graded assessments. Django sessions protect the PostgreSQL-backed workspace. Organisation workspaces provide scoped team management, competency requirements, learning assignments and reports based on evidence members choose to share. Sample quizzes, simulated analytics and sample certifications remain in separate demo views.
 
 Phase 6.3 adds a gated experiment runner, model registry and controlled assessment-score prediction service. The member workspace continues to report measured scores and experimental Phase 5 retention separately. Live prediction is unavailable until eligible research data and an approved model exist. Use the existing database, role, Conda environment, and backend environment file.
 
@@ -254,3 +254,9 @@ Remove-Item Env:SKILLEXPIRY_TEST_PREVIEW
 ```
 
 [Architecture](docs/RECALLA_AI_ARCHITECTURE.md) · [Provider setup](docs/RECALLA_PROVIDER_SETUP.md) · [Security](docs/RECALLA_SECURITY.md) · [Privacy](docs/RECALLA_PRIVACY.md) · [Hosting](docs/RECALLA_DEPLOYMENT.md) · [User guide](docs/RECALLA_USER_GUIDE.md)
+
+## Phase 7 organisation workspaces
+
+Select **Create organisation** in the authenticated workspace switcher. Invitation links are copyable. A recipient must claim the link using the intended account and be independently identity-confirmed by an administrator before activation. Workspaces share PostgreSQL storage and enforce tenant, role and object scope on every API request. Members choose which eligible assessment observations to share.
+
+[User guide](docs/ORGANISATION_USER_GUIDE.md) · [Architecture and verification commands](docs/ORGANISATION_ARCHITECTURE.md) · [Evidence privacy](docs/ORGANISATION_PRIVACY.md)

@@ -170,3 +170,28 @@ A message contains `request_id`, `text`, optional `intent` (`recall`, `progress`
 A turn contains `id`, `request_id`, `status` (`pending`, `ready`, `failed`), `text`, `intent`, `personal_context`, nullable `user_skill`, `created_at`, nullable `answered_at`, and nullable `reply`. Replies contain `text`, `mode` (`cloud`, `local`, `rules`), nullable `provider`, `facts: [{kind,text}]`, `references: [{label,href,external}]`, optional `fallback_reason`, and optional `exercise` and revealed `explanation`.
 
 An active assessment or different pending turn yields 409. Non-owned records return 404. Missing authentication, invalid CSRF and disabled generation return 403. Account quota returns 429. Provider failures may yield a successful rule-based turn, with its provenance and a safe reason. Unexpected reply failures are safe 503 responses and can be retried when a turn was recorded.
+
+## Phase 7 organisation API
+
+Routes below are relative to `/api/v1/`. Org-scoped routes begin with `organisations/{uuid}/`. Writes use session authentication and CSRF. List responses use the standard page-number envelope, with a default of 30 and maximum of 100 rows.
+
+| Route | Methods and purpose |
+| --- | --- |
+| `organisations/`, `me/organisations/` | GET directory. POST on the first route creates the workspace and active owner. |
+| `organisations/accept/` | POST `{token}` to create a pending claim from a matching signed-in account. |
+| Org root | GET active workspace summary or owner archive. PATCH settings. |
+| `ownership/transfer/`, `ownership/archive/` | POST owner operations. Transfer takes `member`. |
+| `members/`, `members/{id}/` | GET memberships, filter with `q`, `role`, `team`. Detail PATCH changes role. DELETE removes access. |
+| `members/{id}/activate/` | POST `{identity_confirmed: true}` after an independent identity check. |
+| `invitations/`, `invitations/{id}/` | GET metadata, POST email/role/optional team and expiry (1–168 hours), DELETE revokes. The token is returned only on creation. |
+| `teams/`, `job-roles/` and `{id}/` | GET, create with POST, edit with PATCH, archive with DELETE on the detail. |
+| `teams/{id}/members/`, `job-roles/{id}/members/` | GET authorized membership links, POST `{member}`. DELETE by appending `{member_id}/`. |
+| `requirements/`, `requirements/{id}/` | GET, create with POST, publish a new threshold version with PATCH, archive with DELETE. Skill and scope are fixed. |
+| `requirements/{id}/versions/` | GET requirement history. |
+| `catalogue-options/?skill={id}` | GET published standard forms, topics and reviewed learning materials. |
+| `evidence/`, `evidence/{grant_id}/` | GET the caller's eligible results. POST `{result}` grants access. DELETE withdraws. |
+| `assignments/`, `assignments/{id}/` | GET scoped assignments (optionally `mine=true`), POST assignment creation, PATCH self-reported completion, DELETE cancellation. |
+| `dashboard/`, `analytics/` | GET live metric and review summary. |
+| `reports/`, `reports/export/` | GET authorized report rows. POST the export endpoint for CSV. |
+
+Analytics and reports accept scoped `team`, `member` and `requirement` filters. Reports accept `kind=competency` or `kind=assignments`. Exports have fixed filenames and never-cache headers. See the [permission matrix](ORGANISATION_PERMISSIONS.md).

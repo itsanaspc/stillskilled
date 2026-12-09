@@ -17,7 +17,7 @@ StillSkilled uses the existing `skillexpiry_user` role and `skillexpiry_db` data
 | `practice_practicelog` | Tracked skill, timestamp, duration, activity type, notes, ratings, and timestamps |
 | `skills_competencyevidence` | Tracked skill, source, numeric value, timestamp, notes, and creation date |
 
-The application lowercases and trims emails. A functional unique index on `LOWER(email)` enforces case-insensitive uniqueness even on writes that bypass the model's save method. The initial accounts migration establishes the custom user before dependent migrations use it. Organisation membership is a future relation, so organisation privileges have no global assignment field on the user.
+The application lowercases and trims emails. A functional unique index on `LOWER(email)` enforces case-insensitive uniqueness even on writes that bypass the model's save method. The initial accounts migration establishes the custom user before dependent migrations use it. Organisation privileges live in separate tenant membership records, with no organisation role field on the global user.
 
 Phase 3 adds two partial unique indexes for system and private skill names and a unique account-to-skill relation. Checks enforce the source/owner pairing, portfolio priority and proficiency, practice ranges and activity type, and the evidence value range for each source. Composite indexes cover catalogue category and activation, portfolio account/status/add date, and practice/evidence per skill and event timestamp. Existing tables and account records are preserved by the additive migrations.
 
@@ -111,3 +111,18 @@ The PostgreSQL guards check membership in the frozen pool, grade bounds, valid t
 | `ProviderLease` | An expiring slot per live upstream call. Independent leases ensure deleting a conversation cannot immediately free an in-flight provider slot. |
 
 The existing hashed request windows enforce account message rates. Stored replies include the safe facts and references the user saw. There are no links to training exports, competency evidence or model registry tables.
+
+## Phase 7 organisation schema
+
+| Tables | Responsibility |
+| --- | --- |
+| `organisations_organisation`, `organisations_membership` | UUID tenant and unique account-per-tenant membership. Partial unique owner constraint and deferred active-owner guard. |
+| `organisations_invitation` | Expiring SHA-256 token digest, target email, scoped role and optional team, claim and revocation stamps. |
+| `organisations_team`, `organisations_teammembership` | Status, department and unique member links. The membership role controls management authority. |
+| `organisations_jobrole`, `organisations_memberjobrole` | Tenant job profiles and member links, independent from application authorization. |
+| `organisations_requirement`, `organisations_requirementversion` | Skill and immutable organisation/team/job scope, numbered threshold versions with bounded inputs. |
+| `organisations_evidencegrant` | Membership-to-result authorization by reference, with revocation. |
+| `organisations_assignment` | Membership, optional team and pinned requirement version, typed learning target and completion state. |
+| `organisations_auditevent` | Tenant, actor, event, object identifier and time. |
+
+Migrations `organisations.0001_initial` and `0002_postgresql_boundaries` are additive. Constraints and PostgreSQL triggers supplement service-level isolation. Archive paths preserve membership and competency history. The tenant app protects referenced records while evidence links cascade when their source result is deleted.

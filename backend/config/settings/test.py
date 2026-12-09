@@ -18,5 +18,6 @@ if DATABASES["default"]["NAME"] != ":memory:":
     # File-based browser tests need to serialize the SQLite read-to-write transaction
     # for an expiring attempt. PostgreSQL uses per-attempt row locks.
     DATABASES["default"]["OPTIONS"] = {"transaction_mode": "IMMEDIATE"}
-    # Browser suites share a loopback address. Backend tests exercise registration limits.
-    AUTH_RATE_LIMITS = {**BASE_AUTH_RATE_LIMITS, "register_ip": (25, 900)}
+    # Browser scenarios share a loopback address, including invitation registration.
+    # The in-memory backend suite exercises the normal registration limits.
+    AUTH_RATE_LIMITS = {**BASE_AUTH_RATE_LIMITS, "register_ip": (40, 900)}

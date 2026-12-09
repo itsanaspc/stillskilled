@@ -24,6 +24,7 @@ INSTALLED_APPS = [
     "retention",
     "learning",
     "recalla",
+    "organisations",
     "research",
 ]
 MIDDLEWARE = [

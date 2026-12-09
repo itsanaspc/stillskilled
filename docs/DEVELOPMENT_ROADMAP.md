@@ -52,9 +52,13 @@ Adds an account-scoped learning assistant with Django-hosted Gemini and Groq ada
 
 Recalla opens from an authenticated workspace launcher and contextual links. The floating panel and dedicated workspace share conversation and draft state. Formal assessment activity hides the floating launcher and panel. [Recalla user guide](RECALLA_USER_GUIDE.md)
 
-## Phase 7 recommendation
+## Phase 7 · Organisation and workforce competency
 
-Verify Recalla in a small, consented usability pilot. Assess advice accuracy, understanding of provenance, free-tier fallback behavior and accessibility. Keep assistant transcripts outside assessment evidence and research exports.
+Adds tenant-scoped workspaces, identity-confirmed invitation claims, teams, job profiles, versioned requirements, explicit evidence sharing, learning assignments and authorized analytics and CSV reports. Recalla continues to use personal context. [Organisation architecture](ORGANISATION_ARCHITECTURE.md)
+
+## Phase 8 recommendation
+
+Prioritize a consented pilot with a small number of organisations. Add verified email ownership and test invitation recovery, identity and permission workflows, accessibility and report interpretation before considering deployment or wider use.
 
 ## Ongoing assessment validation
 
@@ -62,4 +66,4 @@ Prioritize independent item review, accessibility and comprehension testing, and
 
 Collect consented comparable repeats and independently reviewed parallel forms as separate ongoing research. Review future reports by protocol and define monitoring for supported cohorts, drift and recalibration. [Evaluation strategy](ML_EVALUATION_STRATEGY.md)
 
-Organisation support, notifications, calibrated predictions, payments and deployment belong to later milestones.
+Notifications, calibrated predictions, payments and deployment belong to later milestones.
