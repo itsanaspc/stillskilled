@@ -2,6 +2,9 @@ import { useState, type FormEvent } from 'react'
 import { FormError, Panel } from '../../components/UI'
 import { brandCopy } from '../../config/brandCopy'
 import { useAuth } from '../../hooks/useAuth'
+import { useWorkspaceQuery } from '../../hooks/useWorkspaceQuery'
+import { mutate } from '../../services/apiClient'
+import { useWorkspaceMutation } from '../workspace/WorkspaceUI'
 import type { AccountProfile } from '../../services/authApi'
 
 export function AccountProfilePanel({ profile }: { profile: AccountProfile }) {
@@ -9,6 +12,9 @@ export function AccountProfilePanel({ profile }: { profile: AccountProfile }) {
   const [pending, setPending] = useState(false)
   const [error, setError] = useState('')
   const [saved, setSaved] = useState(false)
+  const delivery = useWorkspaceQuery<{ enabled: boolean }>(profile.email_verified ? null : 'auth/account-email/')
+  const verify = useWorkspaceMutation()
+  const [sent, setSent] = useState(false)
 
   async function submit(event: FormEvent<HTMLFormElement>) {
     event.preventDefault()
@@ -36,6 +42,15 @@ export function AccountProfilePanel({ profile }: { profile: AccountProfile }) {
   return <Panel title="Account profile" description={'These details are saved to your ' + brandCopy.name + ' account. Demo activity uses a separate local alias.'}>
     <form className="form-stack" onSubmit={submit}>
       <label>Account email<input type="email" readOnly value={profile.email} /></label>
+      <p className="field-hint">{profile.email_verified ? 'Email verified' : 'Email verification pending'}</p>
+      {!profile.email_verified && delivery.data?.enabled && <div>
+        <button type="button" className="button secondary" disabled={verify.pending} onClick={() => void verify.run(
+          () => mutate('auth/email-verification/request/', 'POST'), () => setSent(true),
+        )}>Send verification link</button>
+        <FormError error={verify.error} />
+        {sent && <p className="field-hint" role="status">Check your email for a verification link.</p>}
+      </div>}
+      <FormError error={delivery.error ?? ''} />
       <div className="two-col">
         <label>First name<input name="first_name" autoComplete="given-name" defaultValue={profile.first_name} maxLength={80} /></label>
         <label>Last name<input name="last_name" autoComplete="family-name" defaultValue={profile.last_name} maxLength={80} /></label>

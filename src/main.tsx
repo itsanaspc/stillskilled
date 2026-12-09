@@ -33,6 +33,7 @@ const DemoPassport = lazy(() => import('./pages/DemoPassport'))
 const Organisation = lazy(() => import('./pages/Organisation'))
 const Settings = lazy(() => import('./pages/Settings'))
 const Auth = lazy(() => import('./pages/Auth'))
+const AccountEmail = lazy(() => import('./pages/AccountEmail'))
 
 function ScrollManager() {
   const { pathname, hash } = useLocation()
@@ -74,7 +75,9 @@ createRoot(document.getElementById('root')!).render(
           <Route index element={<Landing />} />
           <Route path="login" element={<Auth key="login" mode="login" />} />
           <Route path="register" element={<Auth key="register" mode="register" />} />
-          <Route path="forgot-password" element={<Auth key="forgot" mode="forgot" />} />
+          <Route path="forgot-password" element={<AccountEmail key="forgot" mode="request" />} />
+          <Route path="verify-email" element={<AccountEmail key="verify" mode="verify" />} />
+          <Route path="reset-password" element={<AccountEmail key="reset" mode="reset" />} />
           <Route path="*" element={<section className="wrap not-found"><h1>Page unavailable</h1><p>Check the address or return to your {brandCopy.name} workspace.</p><Link className="button primary" to="/dashboard">Open workspace</Link></section>} />
         </Route>
         <Route element={<RequireAuth />}>

@@ -3,6 +3,9 @@ import react from '@vitejs/plugin-react'
 import tailwind from '@tailwindcss/vite'
 import { brandCopy } from './src/config/brandCopy'
 
+const privateDirectories = ['backend', '.git', '.qa', '.research-exports', '.aws', '.agents', '.codex', '.vscode', 'test-results', 'playwright-report']
+const privateFile = /^(?:\.env(?:\..*)?|.*\.(?:crt|key|pem|pfx|sqlite3?|log)(?:-(?:journal|shm|wal))?)$/
+
 const apiProxy = {
   '/api': { target: process.env.SKILLEXPIRY_API_TARGET ?? 'http://127.0.0.1:8000', changeOrigin: false },
 }
@@ -17,8 +20,8 @@ function protectPrivateFiles(server: ViteDevServer | PreviewServer) {
       response.end()
       return
     }
-    const folders = path.replaceAll('\\', '/').split('/')
-    if (folders.includes('backend') || folders.includes('.research-exports')) {
+    const segments = path.replaceAll('\\', '/').split('/').map((segment) => segment.replace(/[ .]+$/, ''))
+    if (segments.some((segment) => privateDirectories.includes(segment) || privateFile.test(segment))) {
       response.statusCode = 403
       response.setHeader('Cache-Control', 'no-store')
       response.end('Private application files are unavailable.')
@@ -55,7 +58,7 @@ export default defineConfig({
   ],
   server: {
     proxy: apiProxy,
-    fs: { deny: ['.env', '.env.*', '*.{crt,pem}', '**/.git/**', '**/backend/**', '**/.research-exports/**'] },
+    fs: { deny: ['.env', '.env.*', '*.{crt,key,pem,pfx,sqlite,sqlite3,log}', ...privateDirectories.map((directory) => '**/' + directory + '/**')] },
   },
   preview: { proxy: apiProxy },
 })

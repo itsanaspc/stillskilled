@@ -72,7 +72,10 @@ def named(row):
 
 def team(row, admin):
     data = {**named(row), "department": row.department}
-    if admin:
+    if admin and hasattr(row, "active_count"):
+        data["member_count"] = row.active_count
+        data["managers"] = [link.member_id for link in row.active_managers]
+    elif admin:
         data["member_count"] = row.memberships.filter(member__state="active").count()
         data["managers"] = list(
             row.memberships.filter(member__state="active", member__role=Role.MANAGER).values_list(

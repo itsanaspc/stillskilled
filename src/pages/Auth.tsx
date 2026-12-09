@@ -5,7 +5,7 @@ import { DemoNote, FormError } from '../components/UI'
 import { brandCopy } from '../config/brandCopy'
 import { useAuth } from '../hooks/useAuth'
 
-type Mode = 'login' | 'register' | 'forgot'
+type Mode = 'login' | 'register'
 
 export default function Auth({ mode }: { mode: Mode }) {
   const { state, login, register, restore } = useAuth()
@@ -42,17 +42,13 @@ export default function Auth({ mode }: { mode: Mode }) {
     }
   }
 
-  if (mode === 'forgot') return <section className="auth-wrap"><div className="panel auth-card">
-    <span className="section-icon"><KeyRound size={22} /></span><h1>Password recovery</h1>
-    <DemoNote>Password recovery and email verification are unavailable until email delivery is configured.</DemoNote>
-    <div className="auth-links"><Link to="/login" state={location.state}>Return to login</Link></div>
-  </div></section>
+
   if (state.status === 'authenticated') return <Navigate to={destination} replace />
 
   return <section className="auth-wrap"><div className="panel auth-card">
     <span className="section-icon"><KeyRound size={22} /></span><h1>{registering ? 'Create an account' : 'Log in to ' + brandCopy.name}</h1>
     <p>{registering ? 'Create a ' + brandCopy.name + ' account to track skills and practice.' : 'Use your account to access your ' + brandCopy.name + ' workspace.'}</p>
-    {registering && <DemoNote>Email verification is unavailable. Use an address you can remember for sign-in.</DemoNote>}
+    {registering && <DemoNote>Use an email address you control. When account email is available, you can verify it in Settings.</DemoNote>}
     {state.status === 'loading' ? <p role="status" className="loading"><span /> Checking your session…</p>
       : state.status === 'unavailable' ? <div className="form-stack"><FormError error={state.message} /><button className="button secondary" onClick={() => void restore()}>Retry session check</button></div>
       : <form className="form-stack" onSubmit={submit}>

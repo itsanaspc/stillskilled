@@ -1,3 +1,4 @@
+import logging
 from datetime import UTC, datetime
 from math import ceil
 
@@ -24,4 +25,7 @@ def consume_attempt(scope, identifier, *, policy=None):
     accepted = AuthAttemptWindow.objects.filter(key=key, attempts__lt=limit).update(
         attempts=F("attempts") + 1,
     )
-    return None if accepted else max(1, ceil(window_end - timestamp))
+    if accepted:
+        return None
+    logging.getLogger("stillskilled.security").warning("rate_limit_reached scope=%s", scope)
+    return max(1, ceil(window_end - timestamp))

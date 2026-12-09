@@ -1,7 +1,7 @@
 import csv
 
 from django.db import transaction
-from django.db.models import F, Prefetch, Q
+from django.db.models import Count, F, Prefetch, Q
 from django.http import HttpResponse
 from django.shortcuts import get_object_or_404
 from django.utils import timezone
@@ -23,6 +23,7 @@ from .models import (
     MembershipState,
     RequirementVersion,
     Role,
+    TeamMembership,
 )
 from .policy import (
     ADMIN_ROLES,
@@ -241,7 +242,21 @@ class GroupView(PrivateResponseView):
 
     def rows(self, org, actor):
         if self.group == "teams":
-            return scoped_teams(org, actor)
+            teams = scoped_teams(org, actor)
+            if actor.role in (*ADMIN_ROLES, Role.MANAGER):
+                teams = teams.annotate(
+                    active_count=Count("memberships", filter=Q(memberships__member__state="active"))
+                )
+                teams = teams.prefetch_related(
+                    Prefetch(
+                        "memberships",
+                        queryset=TeamMembership.objects.filter(
+                            member__state="active", member__role=Role.MANAGER
+                        ).only("team", "member"),
+                        to_attr="active_managers",
+                    )
+                )
+            return teams
         rows = org.job_roles.all()
         return rows if actor.role in ADMIN_ROLES else rows.filter(pk__in=job_ids(actor))
 

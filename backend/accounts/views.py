@@ -1,3 +1,5 @@
+import logging
+
 from django.contrib.auth import authenticate, login, logout
 from django.db import IntegrityError, transaction
 from django.utils.decorators import method_decorator
@@ -70,6 +72,7 @@ class LoginView(PublicAuthView):
             return rate_limited(delay)
         user = authenticate(request, **serializer.validated_data)
         if user is None:
+            logging.getLogger("stillskilled.security").info("authentication_failed")
             return Response(
                 {"code": "invalid_credentials", "detail": "The email or password is incorrect."},
                 status=status.HTTP_401_UNAUTHORIZED,

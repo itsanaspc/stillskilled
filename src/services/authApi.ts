@@ -12,6 +12,7 @@ export interface AccountProfile {
   last_login: string | null
   access_category: 'individual' | 'platform_administrator'
   account_status: 'active' | 'inactive'
+  email_verified: boolean
 }
 
 export type ProfileUpdate = Pick<AccountProfile, 'first_name' | 'last_name' | 'job_title' | 'company' | 'bio'>

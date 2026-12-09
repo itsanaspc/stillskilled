@@ -132,7 +132,8 @@
     width: auto;
     height: auto;
   }
-  .recalla-compact .recalla-context select { max-width: 7.5rem; }
+  .recalla-compact #recalla-skill { max-width: 7.5rem; }
+  .recalla-compact #recalla-focus { max-width: min(14rem, 67vw); }
   .recalla-floating-panel[data-keyboard="open"] { top: max(.35rem, env(safe-area-inset-top)); }
   .recalla-floating-panel[data-keyboard="open"] .recalla-history-list { max-height: 3.5rem; }
   .recalla-floating-panel[data-keyboard="open"] .recalla-composer .field-hint { display: none; }

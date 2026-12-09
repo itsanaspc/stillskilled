@@ -77,3 +77,11 @@ Recalla uses Django-only provider secrets, explicit provider-specific opt-in, au
 The organisation app uses tenant-scoped membership authorization, role policies, object filters and PostgreSQL relationship guards. Invitation claims are single-use and require independent identity confirmation before activation. Reports use current evidence grants and no-store responses. CSV cells that could be interpreted as formulas are neutralized and export work is audited. Recalla, research records and personal practice data remain account-scoped.
 
 [Multi-tenancy security](MULTI_TENANCY_SECURITY.md) · [Organisation privacy](ORGANISATION_PRIVACY.md)
+
+## Phase 8 controls
+
+The production settings profile forces HTTPS and secure cookies. Trusted hostnames and HTTPS CSRF origins are checked at startup. Account email is disabled by default and needs separate TLS SMTP configuration for production. Password recovery uses verified addresses, one-hour single-use links and session invalidation.
+
+API writes enforce the application body limit. Vite development and preview deny private artifact paths. Authentication, rate-limit, account-email and Recalla provider events use operational logging without credential values or request text. Tenant audit events continue to cover permission and evidence changes.
+
+[Findings](SECURITY_FINDINGS.md) · [Account security](ACCOUNT_SECURITY.md) · [Production checks](PRODUCTION_READINESS_CHECKLIST.md)

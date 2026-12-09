@@ -67,3 +67,7 @@ Prioritize independent item review, accessibility and comprehension testing, and
 Collect consented comparable repeats and independently reviewed parallel forms as separate ongoing research. Review future reports by protocol and define monitoring for supported cohorts, drift and recalibration. [Evaluation strategy](ML_EVALUATION_STRATEGY.md)
 
 Notifications, calibrated predictions, payments and deployment belong to later milestones.
+
+## Phase 8 · Security, performance and production readiness
+
+Adds opt-in account email, production settings, private-artifact and API body controls, and a fixed-query team list. Deployment prerequisites and residual risks are tracked in the [production readiness checklist](PRODUCTION_READINESS_CHECKLIST.md).

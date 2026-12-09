@@ -1,3 +1,4 @@
+import logging
 from datetime import timedelta
 from time import monotonic
 from uuid import uuid4
@@ -180,6 +181,9 @@ def generate_reply(user, turn, config, context):
             return {**reply, "mode": provider.mode, "provider": provider.name}
         except ProviderFailure as exc:
             record_failure(provider.name, str(exc))
+            logging.getLogger("stillskilled.security").warning(
+                "recalla_provider_failure provider=%s", provider.name
+            )
             reason = "provider_unavailable"
         finally:
             lease.delete()

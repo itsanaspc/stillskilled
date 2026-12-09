@@ -13,8 +13,6 @@ def api_exception_handler(exc, context):
         response.data = {"code": "not_authenticated", "detail": "Sign in to continue."}
     if response is not None and response.status_code == 404:
         response.data = {"code": "not_found", "detail": "The requested record was not found."}
-    if response is not None and response.status_code == 404:
-        response.data = {"code": "not_found", "detail": "The requested record was not found."}
     return response
 
 
@@ -28,11 +26,14 @@ def csrf_failure(request, reason=""):
     return response
 
 
+def private_response(response):
+    add_never_cache_headers(response)
+    return response
+
+
 class PrivateResponseMixin:
     def finalize_response(self, request, response, *args, **kwargs):
-        response = super().finalize_response(request, response, *args, **kwargs)
-        add_never_cache_headers(response)
-        return response
+        return private_response(super().finalize_response(request, response, *args, **kwargs))
 
 
 class PrivateResponseView(PrivateResponseMixin, APIView):

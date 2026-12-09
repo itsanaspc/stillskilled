@@ -49,6 +49,7 @@ class UserManager(BaseUserManager):
 class User(AbstractBaseUser, PermissionsMixin):
     id = models.UUIDField(primary_key=True, default=uuid.uuid4, editable=False)
     email = models.EmailField(max_length=254, unique=True)
+    verified_email = models.EmailField(max_length=254, blank=True, default="", editable=False)
     first_name = models.CharField(max_length=80, blank=True)
     last_name = models.CharField(max_length=80, blank=True)
     job_title = models.CharField(max_length=120, blank=True)
@@ -73,7 +74,20 @@ class User(AbstractBaseUser, PermissionsMixin):
 
     def save(self, *args, **kwargs):
         self.email = self.__class__.objects.normalize_email(self.email)
+        fields = kwargs.get("update_fields")
+        if (
+            self.verified_email
+            and self.verified_email != self.email
+            and (fields is None or "email" in fields)
+        ):
+            self.verified_email = ""
+            if fields is not None:
+                kwargs["update_fields"] = {*fields, "verified_email"}
         return super().save(*args, **kwargs)
+
+    @property
+    def email_verified(self):
+        return bool(self.verified_email and self.email == self.verified_email)
 
     def get_full_name(self):
         return f"{self.first_name} {self.last_name}".strip()

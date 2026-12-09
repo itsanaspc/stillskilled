@@ -37,6 +37,7 @@ class RegistrationSerializer(CredentialsSerializer):
 class ProfileSerializer(StrictFieldsMixin, serializers.ModelSerializer):
     access_category = serializers.CharField(read_only=True)
     account_status = serializers.CharField(read_only=True)
+    email_verified = serializers.BooleanField(read_only=True)
 
     class Meta:
         model = User
@@ -48,5 +49,6 @@ class ProfileSerializer(StrictFieldsMixin, serializers.ModelSerializer):
             "last_login",
             "access_category",
             "account_status",
+            "email_verified",
         )
         read_only_fields = ("id", "email", "date_joined", "last_login")

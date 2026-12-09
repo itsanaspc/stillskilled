@@ -260,3 +260,11 @@ Remove-Item Env:SKILLEXPIRY_TEST_PREVIEW
 Select **Create organisation** in the authenticated workspace switcher. Invitation links are copyable. A recipient must claim the link using the intended account and be independently identity-confirmed by an administrator before activation. Workspaces share PostgreSQL storage and enforce tenant, role and object scope on every API request. Members choose which eligible assessment observations to share.
 
 [User guide](docs/ORGANISATION_USER_GUIDE.md) · [Architecture and verification commands](docs/ORGANISATION_ARCHITECTURE.md) · [Evidence privacy](docs/ORGANISATION_PRIVACY.md)
+
+## Phase 8 security and production readiness
+
+Use `config.settings.local` for local development. Account verification and password recovery are opt-in. Local console mail is available for disposable accounts. Production account email requires explicitly configured TLS SMTP and HTTPS links.
+
+Before a controlled rollout, use `config.settings.production`, complete the hosting checks and verify the intended email and AI-provider configuration. The Phase 8 work was verified locally.
+
+[Security audit](docs/SECURITY_AUDIT_REPORT.md) · [Account security](docs/ACCOUNT_SECURITY.md) · [Production checklist and commands](docs/PRODUCTION_READINESS_CHECKLIST.md)
