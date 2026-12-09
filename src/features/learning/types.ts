@@ -8,6 +8,7 @@ export type Recommendation = {
   minutes: number; priority: number; difficulty: string; objective: string; reasons: string[];
   source: string; limitations: string; assessment?: number; instructions?: string; completion?: string;
   resource?: number; provider?: string; description?: string; url?: string; due?: string;
+  adaptive_observation?: { attempt: number };
 }
 export type LearningItem = {
   id: number; date: string; state: string; recommendation: Recommendation;

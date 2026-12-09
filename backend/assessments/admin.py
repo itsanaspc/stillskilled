@@ -8,6 +8,7 @@ from django.utils.html import format_html
 from skills.admin import AuditAdmin
 from skills.models import Skill
 
+from . import adaptive_admin  # noqa: F401
 from .exposure import attempt_exposure
 from .grading import compile_question
 from .models import (

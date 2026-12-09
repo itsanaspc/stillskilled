@@ -2,6 +2,7 @@ import { useState, type FormEvent } from 'react'
 import { Link, useSearchParams } from 'react-router'
 import { ClipboardCheck, Clock3 } from 'lucide-react'
 import { Empty, FormError, PageHeader, Panel } from '../components/UI'
+import { AdaptiveCatalogue, AdaptiveHistory } from '../features/assessments/AdaptiveCatalogue'
 import { RiskLabel } from '../features/retention/RetentionSummary'
 import { Pager, QueryView, useWorkspaceMutation } from '../features/workspace/WorkspaceUI'
 import { useWorkspaceQuery } from '../hooks/useWorkspaceQuery'
@@ -11,6 +12,7 @@ import { getAllWorkspacePages, workspacePath } from '../services/workspaceApi'
 import type { AssessmentAttempt, AssessmentDefinition, AssessmentSchedule } from '../types/assessment'
 import type { Page, TrackedSkill } from '../types/workspace'
 import type { RetentionEstimate } from '../types/retention'
+import './adaptive-assessment.css'
 
 const modes = ['available', 'history', 'upcoming'] as const
 
@@ -25,7 +27,7 @@ function Available({ initialSkill }: { initialSkill: string }) {
   const skills = new Map(options.data?.map((item) => [item.skill_id, item.scope]))
   const subjects = [...new Set(options.data?.map((item) => item.subject).filter(Boolean))].sort()
   const topics = [...new Set(options.data?.filter((item) => !subject || item.subject === subject).flatMap((item) => item.topics))].sort()
-  return <Panel title="Available assessments" description="Choose an assessment for an active tracked skill.">
+  return <Panel title="Available assessments" description="Standard assessments use a preset set of questions for each published form.">
     <div className="table-toolbar">
       <select aria-label="Assessment skill" value={skill} onChange={(event) => { setSkill(event.target.value); setPage(1) }}><option value="">All skills</option>
         {[...skills].map(([id, name]) => <option key={id} value={id}>{name}</option>)}
@@ -138,13 +140,25 @@ export default function Assessments() {
   const [params] = useSearchParams()
   const tab = modes.find((mode) => mode === params.get('tab')) ?? 'available'
   const initialSkill = params.get('skill') ?? ''
+  const adaptive = params.get('mode') === 'adaptive'
+  function path(view: string, useAdaptive = adaptive) {
+    const query = new URLSearchParams()
+    if (view !== 'available') query.set('tab', view)
+    if (view !== 'upcoming' && useAdaptive) query.set('mode', 'adaptive')
+    if (view === 'available' && initialSkill) query.set('skill', initialSkill)
+    return '/assessments' + (query.size ? '?' + query : '')
+  }
   return <>
     <PageHeader title="Assessments" description="Take timed, server-graded skill checks and review your results."
       action={<Link className="button secondary" to="/assessments/demo">Demo assessments</Link>} />
-    <nav className="segmented" aria-label="Assessment views">{modes.map((mode) => <Link key={mode} to={mode === 'available' ? '/assessments' : '/assessments?tab=' + mode}
+    <nav className="segmented" aria-label="Assessment views">{modes.map((mode) => <Link key={mode} to={path(mode)}
       aria-current={tab === mode ? 'page' : undefined}>{mode}</Link>)}</nav>
-    {tab === 'available' && <Available key={initialSkill} initialSkill={initialSkill} />}
-    {tab === 'history' && <Attempts />}
+    {tab !== 'upcoming' && <nav className="segmented" aria-label="Assessment mode">
+      <Link to={path(tab, false)} aria-current={!adaptive ? 'page' : undefined}>Standard Assessment</Link>
+      <Link to={path(tab, true)} aria-current={adaptive ? 'page' : undefined}>Adaptive Assessment</Link>
+    </nav>}
+    {tab === 'available' && (adaptive ? <AdaptiveCatalogue key={initialSkill} initialSkill={initialSkill} /> : <Available key={initialSkill} initialSkill={initialSkill} />)}
+    {tab === 'history' && (adaptive ? <AdaptiveHistory /> : <Attempts />)}
     {tab === 'upcoming' && <Schedule />}
   </>
 }

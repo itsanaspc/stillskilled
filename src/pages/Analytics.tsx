@@ -9,9 +9,10 @@ import { chartWeeks, formatMinutes } from '../features/workspace/display'
 import { QueryView } from '../features/workspace/WorkspaceUI'
 import { useWorkspaceQuery } from '../hooks/useWorkspaceQuery'
 import { assessmentPath } from '../services/assessmentApi'
+import { adaptivePath, adaptiveStatus, type AdaptiveHistoryRow } from '../services/adaptiveApi'
 import type { AssessmentStatistics } from '../types/assessment'
 import { getAllWorkspacePages, workspacePath } from '../services/workspaceApi'
-import type { PracticeSummary, TrackedSkill } from '../types/workspace'
+import type { Page, PracticeSummary, TrackedSkill } from '../types/workspace'
 
 export default function Analytics() {
   const [skill, setSkill] = useState('')
@@ -19,6 +20,7 @@ export default function Analytics() {
   const portfolio = useWorkspaceQuery<TrackedSkill[]>(workspacePath.portfolio({ status: 'all' }), getAllWorkspacePages<TrackedSkill>)
   const query = useWorkspaceQuery<PracticeSummary>(workspacePath.practiceStats({ skill }))
   const assessment = useWorkspaceQuery<AssessmentStatistics>(assessmentPath.stats(skill))
+  const adaptive = useWorkspaceQuery<Page<AdaptiveHistoryRow>>(adaptivePath.history(1, skill))
   const history = query.data?.practice_activity.slice(-weeks) ?? []
   const hasPractice = history.some((period) => period.sessions > 0)
   return <>
@@ -35,7 +37,7 @@ export default function Analytics() {
         </select>
       </div>
     </QueryView>
-    <Panel title="Assessment performance" description="Most recent 30 graded attempts for the selected skills.">
+    <Panel title="Assessment performance" description="Most recent 30 graded standard attempts for the selected skills.">
       <QueryView query={assessment}>
         {assessment.data && <>
           <p>{assessment.data.completed} completed · {assessment.data.passed} passed</p>
@@ -47,6 +49,17 @@ export default function Analytics() {
             <tbody>{assessment.data.by_skill.map((item) => <tr key={item.user_skill}><td>{item.skill_name}</td><td>{item.completed}</td><td>{item.average}%</td></tr>)}</tbody></table>
           </div>}
         </>}
+      </QueryView>
+    </Panel>
+    <Panel title="Adaptive assessments" description="Review each adaptive attempt against the questions it assigned."
+      action={<Link className="text-link" to="/assessments?tab=history&mode=adaptive">Adaptive history</Link>}>
+      <QueryView query={adaptive}>
+        {adaptive.data?.results.length ? <ul className="record-list">
+          {adaptive.data.results.slice(0, 5).map((attempt) => <li key={attempt.id}>
+            <div><strong>{attempt.skill_name}</strong><small>{new Date(attempt.started_at).toLocaleDateString()} · {adaptiveStatus[attempt.status]}</small></div>
+            <Link className="text-link" to={adaptivePath.run(attempt.id)}>{attempt.status === 'in_progress' ? 'Resume attempt' : 'View result'}</Link>
+          </li>)}
+        </ul> : <Empty title="No adaptive attempts for the selected skills" />}
       </QueryView>
     </Panel>
     {skill ? <RetentionTrend key={skill} track={skill} /> : <RetentionSummary />}

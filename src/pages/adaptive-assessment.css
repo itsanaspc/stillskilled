@@ -1,0 +1,67 @@
+.adaptive-workspace {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  gap: 1rem;
+  width: min(100%, 50rem);
+  margin-inline: auto;
+}
+
+.adaptive-workspace > :is(.button, .text-link) {
+  justify-self: start;
+}
+
+.adaptive-start {
+  max-width: 29rem;
+}
+
+.adaptive-workspace .quiz-run {
+  max-width: none;
+}
+
+.adaptive-workspace .assessment-prompt {
+  white-space: pre-wrap;
+  overflow-wrap: anywhere;
+}
+
+.adaptive-workspace .form-stack .answer {
+  display: flex;
+  align-items: flex-start;
+  gap: .65rem;
+  overflow-wrap: anywhere;
+}
+
+.adaptive-workspace .answer > input {
+  flex: 0 0 1rem;
+  width: 1rem;
+  height: 1rem;
+  margin: .12rem 0 0;
+  accent-color: var(--green);
+}
+
+.adaptive-workspace .answer:has(input:checked) {
+  border-color: var(--green);
+  background: var(--green-bg);
+}
+
+.adaptive-metrics {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(min(100%, 9rem), 1fr));
+  gap: 1rem;
+  margin: 0 0 1rem;
+}
+
+.adaptive-metrics dt {
+  font-size: .875rem;
+}
+
+.adaptive-metrics dd {
+  margin: .25rem 0 0;
+  font-size: 1.4rem;
+  font-weight: 700;
+}
+
+.adaptive-actions {
+  display: flex;
+  flex-wrap: wrap;
+  gap: .75rem;
+}

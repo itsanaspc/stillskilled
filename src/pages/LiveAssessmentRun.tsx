@@ -4,23 +4,10 @@ import { Dialog, Empty, FormError, PageHeader, Panel } from '../components/UI'
 import { QueryView, useWorkspaceMutation } from '../features/workspace/WorkspaceUI'
 import { useWorkspaceQuery } from '../hooks/useWorkspaceQuery'
 import { assessmentApi, assessmentPath, loadTimedAttempt } from '../services/assessmentApi'
-import type { Answer, AssessmentQuestion } from '../types/assessment'
+import type { Answer } from '../types/assessment'
+import { QuestionInput } from '../features/assessments/QuestionInput'
 
 type TimedAttempt = Awaited<ReturnType<typeof loadTimedAttempt>>
-
-function QuestionInput({ question, answer, onChange }: { question: AssessmentQuestion; answer: Answer; onChange(answer: Answer): void }) {
-  if (question.kind === 'short') return <label>Short answer<input value={typeof answer === 'string' ? answer : ''} maxLength={300} onChange={(event) => onChange(event.target.value || null)} /></label>
-  const multiple = question.kind === 'multiple'
-  const selected = Array.isArray(answer) ? answer : []
-  return <>{question.options.map((option) => <label key={option.id} className="answer">
-    <input type={multiple ? 'checkbox' : 'radio'} name={'question-' + question.id} checked={multiple ? selected.includes(option.id) : answer === option.id}
-      onChange={(event) => {
-        if (!multiple) { onChange(option.id); return }
-        const next = event.target.checked ? [...selected, option.id] : selected.filter((value) => value !== option.id)
-        onChange(next.length ? next : null)
-      }} />{option.content}
-  </label>)}</>
-}
 
 function ActiveAttempt({ attempt, reload }: { attempt: TimedAttempt; reload(): void }) {
   const navigate = useNavigate()
@@ -64,7 +51,7 @@ function ActiveAttempt({ attempt, reload }: { attempt: TimedAttempt; reload(): v
       <fieldset disabled={mutation.pending}>
         <legend className="assessment-prompt">{current.content}</legend>
         <p className="field-hint">{current.marks} {current.marks === 1 ? 'mark' : 'marks'}{current.kind === 'multiple' ? ' · Select all that apply' : ''}</p>
-        <QuestionInput key={current.id} question={current} answer={current.id in changes ? changes[current.id] : saved[current.id] ?? null}
+        <QuestionInput key={current.id} question={current} inputName={'question-' + current.id} answer={current.id in changes ? changes[current.id] : saved[current.id] ?? null}
           onChange={(answer) => { setChanges((values) => ({ ...values, [current.id]: answer })); setNotice('') }} />
       </fieldset>
       <FormError error={mutation.error} />

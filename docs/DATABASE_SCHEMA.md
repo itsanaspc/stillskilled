@@ -82,3 +82,17 @@ The verification command checks the dedicated database, role, non-superuser stat
 `Preference` is one-to-one with the account. Each `Goal` references a unique preference and tracked skill pair. `Topic` has a unique catalogue skill and slug. `Resource` and `ActivityTemplate` link to topics and have stable unique slugs. `Prerequisite` relates skills or topic pairs, with separate conditional uniqueness and serialized required-cycle validation.
 
 `Plan` is unique per user and local calendar day. `Item` references a plan and tracked skill, stores a recommendation snapshot and policy, preserves time estimates and reported duration separately, and can link to a unique practice log and successor. Conditional uniqueness excludes cancelled rows to preserve replaced recommendations. `Event` appends state transitions and feedback to the owned item. All application migrations are additive.
+
+
+## Phase 6.5 adaptive assessments
+
+Migration `assessments.0005_adaptive_assessments` creates four additive tables. Migration `assessments.0006_adaptive_guards` adds one pending assignment per attempt and PostgreSQL snapshot and response guards.
+
+| Model | Responsibilities and constraints |
+| --- | --- |
+| `AdaptiveBankItem` | Maps an existing question version to the tracked catalogue skill and display subject. Stores publication and review state. The content uses the existing version, options, rubric and publication lock. |
+| `AdaptiveAttempt` | References the account-owned skill membership. Contains the immutable deadline, policy, frozen pool and starting context. A terminal record has one immutable result JSON summary and a finish timestamp. A partial unique index permits one open attempt per membership. |
+| `AdaptiveAssignment` | Holds one position and stable item identity within an attempt, a unique opaque UUID, and an audit record. Submission fills answer, grade and time together. Unique constraints prevent repeated positions or question identities. |
+| `AdaptiveStart` | Records the client request UUID and resulting attempt. Its unique key is the membership plus request UUID. |
+
+The PostgreSQL guards check membership in the frozen pool, grade bounds, valid timing, the configured question limit and write-once fields. The full snapshot keeps answer material private and preserves attempts through bank version changes. History queries omit the snapshot. Account data deletion cascades through the membership to adaptive sessions, receipts and assignments. The fixed-form evidence, retention and research tables have no adaptive result linkage.

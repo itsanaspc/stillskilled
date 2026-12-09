@@ -184,3 +184,35 @@ python tests/postgres_learning_smoke.py
 ```
 
 The [learning engine guide](docs/LEARNING_RECOMMENDATION_ENGINE.md) explains inputs and evidence limits. See [Personalized learning plans](docs/PERSONALIZED_LEARNING_PLANS.md), [Ranking](docs/RECOMMENDATION_RANKING.md) and [Validation](docs/RECOMMENDATION_VALIDATION_PLAN.md).
+
+
+## Adaptive assessments
+
+Phase 6.5 adds a separate adaptive mode under **Assessments**. Track an eligible catalogue skill, choose **Adaptive Assessment**, and submit one response at a time. The release includes 120 adaptive questions across eight subjects. The observed score describes the delivered questions. Adaptive topic observations can inform learning recommendations, while standard results continue to supply comparable retention and research evidence under the existing policies.
+
+```powershell
+Set-Location 'E:\SaaS Project'
+conda activate skillexpiry
+python backend/manage.py migrate --noinput
+python backend/manage.py seed_skill_catalogue
+python backend/manage.py seed_adaptive_assessments
+python backend/manage.py seed_adaptive_assessments --check
+python backend/manage.py validate_question_bank
+python tests/postgres_adaptive_smoke.py
+python -m pip check
+Push-Location backend
+python manage.py test --settings=config.settings.test
+python manage.py makemigrations --check --dry-run --settings=config.settings.test
+Pop-Location
+python -m ruff check backend tests
+npm.cmd run lint
+npm.cmd run build
+$env:SKILLEXPIRY_TEST_PYTHON = (Get-Command python).Source
+$env:SKILLEXPIRY_TEST_BROWSER_CHANNEL = 'chrome'
+npm.cmd test
+$env:SKILLEXPIRY_TEST_PREVIEW = '1'
+npm.cmd test
+Remove-Item Env:SKILLEXPIRY_TEST_PREVIEW
+```
+
+Start the backend with `python backend/manage.py runserver` and the frontend with `npm.cmd run dev` in separate terminals. See [Adaptive engine](docs/ADAPTIVE_ASSESSMENT_ENGINE.md), [Selection policy](docs/ADAPTIVE_SELECTION_POLICY.md), [Security](docs/ADAPTIVE_ASSESSMENT_SECURITY.md) and [Validation plan](docs/ADAPTIVE_ASSESSMENT_VALIDATION_PLAN.md).

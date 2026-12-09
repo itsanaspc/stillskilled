@@ -15,5 +15,8 @@ DATABASES = {
 }
 PASSWORD_HASHERS = ["django.contrib.auth.hashers.PBKDF2PasswordHasher"]
 if DATABASES["default"]["NAME"] != ":memory:":
+    # File-based browser tests need to serialize the SQLite read-to-write transaction
+    # for an expiring attempt. PostgreSQL uses per-attempt row locks.
+    DATABASES["default"]["OPTIONS"] = {"transaction_mode": "IMMEDIATE"}
     # Browser suites share a loopback address. Backend tests exercise registration limits.
-    AUTH_RATE_LIMITS = {**BASE_AUTH_RATE_LIMITS, "register_ip": (20, 900)}
+    AUTH_RATE_LIMITS = {**BASE_AUTH_RATE_LIMITS, "register_ip": (25, 900)}

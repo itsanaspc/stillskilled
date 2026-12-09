@@ -1,0 +1,26 @@
+{% extends "admin/change_list.html" %}
+
+{% block content %}
+  <div class="module">
+    <h2>Current adaptive policy</h2>
+    <p>{{ adaptive_policy.version }} · {{ adaptive_policy.minimum }} target · {{ adaptive_policy.maximum }} maximum · {{ adaptive_policy.duration_minutes }} minutes</p>
+    {% if adaptive_coverage %}
+      <table>
+        <thead><tr><th scope="col">Subject</th><th scope="col">Eligible questions</th><th scope="col">Required topics</th><th scope="col">Availability</th></tr></thead>
+        <tbody>
+          {% for row in adaptive_coverage %}
+            <tr>
+              <th scope="row">{{ row.subject }}</th>
+              <td>{{ row.count }}</td>
+              <td>{{ row.topics|join:", " }}</td>
+              <td>{% if row.available %}Available{% else %}Insufficient coverage{% endif %}</td>
+            </tr>
+          {% endfor %}
+        </tbody>
+      </table>
+    {% else %}
+      <p>No adaptive bank items are configured.</p>
+    {% endif %}
+  </div>
+  {{ block.super }}
+{% endblock %}

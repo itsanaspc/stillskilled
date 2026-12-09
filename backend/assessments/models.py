@@ -5,6 +5,8 @@ from django.db.models import F, Q
 
 from skills.models import Skill, Timestamps, UserSkill
 
+from .adaptive_models import AdaptiveAssignment, AdaptiveAttempt, AdaptiveBankItem, AdaptiveStart  # noqa: F401
+
 
 class Difficulty(models.TextChoices):
     BEGINNER = "beginner", "Beginner"

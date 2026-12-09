@@ -24,6 +24,7 @@ const LiveAssessmentResult = lazy(() => import('./pages/LiveAssessmentResult'))
 const Practice = lazy(() => import('./pages/Practice'))
 const Learning = lazy(() => import('./pages/Learning'))
 const Analytics = lazy(() => import('./pages/Analytics'))
+const AdaptiveAssessment = lazy(() => import('./pages/AdaptiveAssessment'))
 const Passport = lazy(() => import('./pages/Passport'))
 const DemoAnalytics = lazy(() => import('./pages/DemoAnalytics'))
 const DemoPassport = lazy(() => import('./pages/DemoPassport'))
@@ -83,6 +84,7 @@ createRoot(document.getElementById('root')!).render(
             <Route path="assessments/:id" element={<AssessmentRoute />} />
             <Route path="assessments/attempts/:id" element={<LiveAssessmentRun />} />
             <Route path="assessments/attempts/:id/result" element={<LiveAssessmentResult />} />
+            <Route path="assessments/adaptive/:id" element={<AdaptiveAssessment />} />
             <Route path="assessments/demo" element={<DemoAssessments />} />
             <Route path="assessments/demo/:id" element={<AssessmentRun />} />
             <Route path="practice" element={<Practice />} />

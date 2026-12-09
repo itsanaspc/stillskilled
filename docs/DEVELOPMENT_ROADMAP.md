@@ -38,7 +38,15 @@ Adds the gated baseline and candidate runner, validation-only selection, one-tim
 
 ## Phase 6.4 personalized learning
 
-Phase 6.4 adds curated learning content, topic evidence, deterministic ranking, configurable daily and weekly plans, progress and private feedback. Phase 6.5 can evaluate recommendation usefulness with editorial review, accessibility/usability studies and explicit privacy controls before adding any generative capabilities. See [Recommendation validation plan](RECOMMENDATION_VALIDATION_PLAN.md).
+Phase 6.4 adds curated learning content, topic evidence, deterministic ranking, configurable daily and weekly plans, progress and private feedback. Phase 6.4.1 refines the Learning Plan workspace. [Recommendation validation plan](RECOMMENDATION_VALIDATION_PLAN.md)
+
+## Phase 6.5 · Adaptive assessments
+
+Adds a separate, rule-based adaptive assessment mode and 120 questions across eight subjects. The release uses frozen, versioned question pools, server-controlled sessions and account-scoped results. Qualified topic observations can guide practice within the existing learning policy. [Adaptive assessment engine](ADAPTIVE_ASSESSMENT_ENGINE.md)
+
+## Phase 6.6 recommendation
+
+Prioritize independent item review, accessibility and comprehension testing, and an opt-in low-stakes pilot focused on coverage, timing, repeated exposure and the usefulness of topic recommendations. Use documented acceptance criteria before considering psychometric calibration or standard-form comparability. [Adaptive validation plan](ADAPTIVE_ASSESSMENT_VALIDATION_PLAN.md)
 
 Collect consented comparable repeats and independently reviewed parallel forms as separate ongoing research. Review future reports by protocol and define monitoring for supported cohorts, drift and recalibration. [Evaluation strategy](ML_EVALUATION_STRATEGY.md)
 

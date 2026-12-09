@@ -142,7 +142,10 @@ function ActivityDetails({ row }: { row: Recommendation }) {
     {row.assessment && <Link className="button secondary" to={'/assessments/' + row.assessment + '?skill=' + row.user_skill}>Open assessment<ArrowUpRight size={16} aria-hidden="true" /></Link>}
     <details className="lp-disclosure"><summary>Why this was recommended</summary>
       <ul>{row.reasons.map((reason) => <li key={reason}>{reason}</li>)}</ul>
-      <p>{row.source === 'server_graded_assessment' ? 'Source: graded topic evidence. ' : 'Source: learning planning signals. '}{row.limitations}</p>
+      <p>{row.source === 'server_graded_assessment' ? 'Source: graded topic evidence. '
+        : row.adaptive_observation ? 'Source: adaptive topic observation. '
+          : 'Source: learning planning signals. '}{row.limitations}</p>
+      {row.adaptive_observation && <Link className="text-link" to={'/assessments/adaptive/' + row.adaptive_observation.attempt}>View adaptive result</Link>}
       <p>Ranking priority {row.priority}/100. Priority reflects planning relevance.</p>
     </details>
   </div>

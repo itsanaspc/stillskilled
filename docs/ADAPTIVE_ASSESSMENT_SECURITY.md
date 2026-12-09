@@ -1,0 +1,11 @@
+# Adaptive assessment security
+
+- Django session authentication and CSRF apply to every mutation. Attempt queries scope to memberships owned by the signed-in account. Cross-account detail and write requests return 404. Responses carry private, no-store caching headers.
+- Start requests use account-scoped rate windows of 15 per hour. Answer and finish requests share a separate rate window of 120 per five minutes. Retry responses are subject to those limits.
+- The public session sends one question, a random assignment token and its options. The server resolves the token against the one current assignment and rejects unrelated tokens. A repeated submission for a finalized assignment returns current state without changing the original response.
+- A per-membership start lock serializes starts. A per-attempt PostgreSQL row lock serializes expiry, answers, assignment and finalization. Constraints enforce one open attempt per membership, one pending assignment, unique position and identity per attempt, and one receipt per request ID and membership.
+- A start receipt binds a request ID to the first attempt it opened or resumed. Replaying that ID returns the same attempt after it ends. Server-side time is checked after acquiring the row lock. Once the deadline is reached, the request persists an expired result without accepting a late answer.
+- PostgreSQL guards prevent snapshot changes, reassignment, finalized response and result edits, and out-of-window or out-of-bounds grades. Administrator views show pool availability, attempt configuration and selection audit fields. They omit answer keys, submitted answers, email addresses and research attributes. Account deletion continues to remove dependent records.
+- The server validates selections against the frozen options and bounds free text. Code and command prompts are reading exercises. Submitted text is never executed.
+
+The bank is small and repeat exposure is possible. The results summarize outcomes, so deliberately short attempts can reveal information about already finalized responses through their aggregate counts. Treat this as a low-stakes learning feature. PostgreSQL is the supported concurrency environment. The SQLite browser fixture verifies application behavior and portable constraints.

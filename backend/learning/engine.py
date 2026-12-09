@@ -9,6 +9,7 @@ from django.db.models.functions import RowNumber
 from django.utils import timezone
 from django.utils.text import slugify
 
+from assessments.adaptive_models import AdaptiveAttempt
 from assessments.models import (
     AssessmentAttempt,
     AssessmentResponse,
@@ -40,6 +41,7 @@ WEIGHTS = MappingProxyType(
 )
 MAX_SKILLS = 100
 STALE_DAYS = 90
+ADAPTIVE_TOPIC_POLICY = "adaptive-topic-v1"
 
 
 def local_day(preference, now=None):
@@ -148,6 +150,39 @@ def topic_evidence(tracks, now):
     return results, {attempt.user_skill_id for attempt in attempts}
 
 
+def adaptive_topic_observations(ids, now):
+    latest = (
+        AdaptiveAttempt.objects.filter(
+            user_skill_id__in=ids,
+            status=AdaptiveAttempt.Status.COMPLETED,
+            finished_at__gt=now - timedelta(days=STALE_DAYS),
+            finished_at__lte=now,
+        )
+        .annotate(
+            recency=Window(
+                expression=RowNumber(),
+                partition_by=[F("user_skill_id")],
+                order_by=[F("finished_at").desc(), F("pk").desc()],
+            )
+        )
+        .filter(recency=1)
+        .values_list("user_skill_id", "pk", "result")
+    )
+    return {
+        track_id: {
+            slugify(topic["topic"]): {
+                **topic,
+                "attempt": attempt_id,
+                "topic_id": slugify(topic["topic"]),
+                "policy": ADAPTIVE_TOPIC_POLICY,
+            }
+            for topic in result["topic_coverage"]
+            if topic["review_suggested"]
+        }
+        for track_id, attempt_id, result in latest
+    }
+
+
 def tokens(value):
     return set(re.findall(r"[a-z0-9]{3,}", value.casefold()))
 
@@ -200,6 +235,7 @@ def recommend(user, preference, now=None, track_id=None):
     catalogue = {track.skill_id: track for track in tracks}
     goals = {goal.user_skill_id: goal for goal in preference.goals.all()} if preference.pk else {}
     evidence, assessed = topic_evidence(tracks, now)
+    adaptive_topics = adaptive_topic_observations(ids, now)
     logs = PracticeLog.objects.filter(user_skill_id=OuterRef("pk"), practised_at__lte=now)
     practice = dict(
         UserSkill.objects.filter(pk__in=ids)
@@ -271,6 +307,7 @@ def recommend(user, preference, now=None, track_id=None):
             return
         goal = goals.get(track.pk)
         observed = evidence.get(track.pk, {}).get(slugify(topic))
+        adaptive = adaptive_topics.get(track.pk, {}).get(slugify(topic)) if not observed else None
         factors = {}
         if observed and observed["status"] in ("review_suggested", "partial"):
             factors["assessment"] = (
@@ -281,6 +318,11 @@ def recommend(user, preference, now=None, track_id=None):
             factors["assessment"] = (
                 0.25,
                 f"Your last assessed evidence on {topic} is older than 90 days.",
+            )
+        if adaptive:
+            factors["assessment"] = (
+                0.65,
+                f"Your recent adaptive attempt suggests reviewing {topic}.",
             )
         if kind == "reassessment":
             due = schedules[track.pk]
@@ -369,11 +411,16 @@ def recommend(user, preference, now=None, track_id=None):
                 },
                 "feedback_adjustment": adjustment,
                 "evidence": observed if "assessment" in factors else None,
+                **({"adaptive_observation": adaptive} if adaptive else {}),
                 "source": "server_graded_assessment"
-                if "assessment" in factors
+                if observed and "assessment" in factors
+                else "server_graded_adaptive_assessment"
+                if adaptive
                 else "learning_planning",
                 "limitations": observed["limitations"]
-                if "assessment" in factors
+                if observed and "assessment" in factors
+                else "Based on the assigned questions in one adaptive attempt. Review is a suggestion."
+                if adaptive
                 else "Learning recommendations and recorded practice do not verify competency.",
                 **details,
             }
@@ -413,8 +460,21 @@ def recommend(user, preference, now=None, track_id=None):
                     assessment=best["assessment_id"],
                     due=due.isoformat() if due else None,
                 )
-        for topic in list(evidence.get(track.pk, {}).values())[:8]:
-            if topic["status"] in ("review_suggested", "partial", "stale"):
+        fixed = evidence.get(track.pk, {})
+        topics = {
+            **fixed,
+            **{
+                key: topic
+                for key, topic in adaptive_topics.get(track.pk, {}).items()
+                if key not in fixed
+            },
+        }
+        for topic in list(topics.values())[:8]:
+            if topic.get("review_suggested") or topic.get("status") in (
+                "review_suggested",
+                "partial",
+                "stale",
+            ):
                 candidate(
                     track,
                     f"review-{topic['topic_id'][:90]}",

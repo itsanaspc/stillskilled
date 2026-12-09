@@ -126,3 +126,24 @@ All paths below are under `/api/v1/`. Session authentication applies to every en
 | GET | `learning/resources/` | Paginated active verified resources, optional catalogue `skill` and `resource_type`. |
 
 Dates use ISO 8601 calendar dates. Successful writes return 200 unless stated. Invalid input returns 400, unauthenticated or CSRF-rejected requests 403, foreign records 404, conflicts 409 and rate-limited generation 429.
+
+
+## Adaptive assessments (Phase 6.5)
+
+All paths below use the `/api/v1/` prefix, the signed-in session, private responses and the existing CSRF token for POST requests. IDs are positive integers unless marked UUID. Time fields are ISO 8601 UTC.
+
+| Method and path | Request | Response |
+| --- | --- | --- |
+| `GET me/adaptive-availability/` | No body | `{skills: AdaptiveSkill[]}` for active tracked skills. |
+| `GET me/adaptive-attempts/` | Optional `user_skill`, `page` and `page_size` query parameters | `{count, next, previous, results: AdaptiveHistoryRow[]}` ordered newest first. |
+| `POST me/adaptive-attempts/` | `{user_skill, request_id, difficulty?}` with a client-generated UUID and optional `beginner`, `intermediate` or `advanced` | `AdaptiveSession`. HTTP 201 for creation and 200 for an existing attempt or a request replay. HTTP 409 if coverage is unavailable. |
+| `GET me/adaptive-attempts/{id}/` | No body | Current `AdaptiveSession`. An elapsed attempt is finalized on access. |
+| `POST me/adaptive-attempts/{id}/answer/` | `{assignment, answer}` with the current opaque assignment UUID and the answer | Updated `AdaptiveSession`. A replay for a finalized assignment returns current state. |
+| `POST me/adaptive-attempts/{id}/finish/` | Empty body | Terminal `AdaptiveSession`, normally `incomplete`. A repeat returns the stored result. |
+| `GET me/adaptive-attempts/{id}/result/` | No body | Terminal `AdaptiveSession`. HTTP 409 while the attempt is in progress. |
+
+- `AdaptiveSkill` contains `user_skill`, `skill_id`, `skill_name`, `available`, `duration_minutes`, `minimum`, `maximum` and nullable `resume_attempt`.
+- `AdaptiveHistoryRow` contains `id`, `type` (`adaptive`), `status`, `user_skill`, `skill_name`, `started_at`, `expires_at` and nullable `finished_at`. Status is `in_progress`, `completed`, `expired`, `incomplete` or `insufficient_coverage`. History can show elapsed records as expired before a detail request persists the result.
+- `AdaptiveSession` adds `server_time`, `minimum`, `maximum`, `answered`, nullable `question` and nullable `result` to the history row. During an active attempt, `result` is null and `question` contains `assignment`, one-based `number`, `kind`, `content`, `difficulty`, maximum `marks` and an `options` array of `{id, content}`. Answer keys, grades and selection details are private. The terminal response has `question: null`.
+- For a choice question submit an integer option ID, or an array of distinct option IDs for `multiple`. For `short` submit nonblank text of at most 300 characters. An assignment from another question, a malformed answer or an unexpected field in the start or answer payload returns HTTP 400. Invalid auth or CSRF returns 403, other accounts' records return 404, and limits return 429 with a retry interval.
+- `result` contains `type`, `provenance`, `policy`, `status`, `stop_reason` (`target_met`, `question_limit`, `pool_exhausted`, `deadline`, `ended_by_user`), `assigned`, `answered`, `marks_awarded`, `marks_available`, `observed_percentage` (decimal string or null), `difficulty_distribution` (counts by difficulty), `outcomes` (`correct`, `incorrect`, `partial` counts), `topic_coverage` (`topic`, `assigned`, `answered`, `review_suggested` plus `difficulty` for review observations), `missing_required_topics`, `duration_seconds` and `limitations`.

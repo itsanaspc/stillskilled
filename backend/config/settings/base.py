@@ -90,6 +90,8 @@ AUTH_RATE_LIMITS = {
     "assessment_submit": (25, 3600),
     "assessment_responses": (240, 300),
     "assessment_prediction": (20, 60),
+    "adaptive_start": (15, 3600),
+    "adaptive_write": (120, 300),
     "learning_generate": (30, 60),
 }
 LANGUAGE_CODE = "en-us"
