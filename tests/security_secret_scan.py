@@ -23,7 +23,7 @@ PATTERNS = {
     "AWS access key": re.compile(rb"\b(?:AKIA|ASIA)[A-Z0-9]{16}\b"),
 }
 PRIVATE_DIRS = {".qa", ".research-exports", "test-results", "playwright-report"}
-PRIVATE_EXT = {".key", ".pem", ".pfx", ".sqlite", ".sqlite3"}
+PRIVATE_EXT = {".key", ".pem", ".pfx", ".sqlite", ".sqlite3", ".backup", ".dump"}
 
 
 def git(*args, data=None):
@@ -102,7 +102,12 @@ def scan():
             offset += length + 1
         print(f"{scope}: {count} blobs checked")
 
-    bundle = [path for path in (ROOT / "dist").rglob("*") if path.is_file()]
+    bundle = [
+        path
+        for name in ("dist", "dist-release")
+        for path in (ROOT / name).rglob("*")
+        if path.is_file()
+    ]
     for path in bundle:
         check("production bundle", path.relative_to(ROOT).as_posix(), path.read_bytes())
     print(

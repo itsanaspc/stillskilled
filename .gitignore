@@ -1,5 +1,8 @@
 node_modules/
 dist/
+dist-release/
+*.dump
+*.backup
 .npm-cache/
 .qa/
 /.research-exports/

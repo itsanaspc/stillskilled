@@ -1,5 +1,6 @@
 import logging
 
+from django.conf import settings
 from django.contrib.auth import authenticate, login, logout
 from django.db import IntegrityError, transaction
 from django.utils.decorators import method_decorator
@@ -43,6 +44,14 @@ class RegisterView(PublicAuthView):
     rate_scope = "register_ip"
 
     def post(self, request):
+        if not settings.PUBLIC_REGISTRATION_ENABLED:
+            return Response(
+                {
+                    "code": "registration_closed",
+                    "detail": "Registration is closed for the controlled demo.",
+                },
+                status=status.HTTP_403_FORBIDDEN,
+            )
         if delay := self.ip_delay(request):
             return rate_limited(delay)
         serializer = RegistrationSerializer(data=request.data)

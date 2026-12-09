@@ -268,3 +268,27 @@ Use `config.settings.local` for local development. Account verification and pass
 Before a controlled rollout, use `config.settings.production`, complete the hosting checks and verify the intended email and AI-provider configuration. The Phase 8 work was verified locally.
 
 [Security audit](docs/SECURITY_AUDIT_REPORT.md) · [Account security](docs/ACCOUNT_SECURITY.md) · [Production checklist and commands](docs/PRODUCTION_READINESS_CHECKLIST.md)
+
+## v1.0 controlled release
+
+**Live demo** · Pending an authorised Render deployment.
+
+StillSkilled supports personal skill and practice tracking, timed standard and adaptive assessments, experimental retention estimates, personalized learning, and organisation competency workspaces. Teams and job profiles scope requirements, and members control which evidence is shared. Recalla can use rule-based guidance or an explicitly authorised server-side provider.
+
+The release uses React, Vite and TypeScript for the frontend, Django REST Framework and Django sessions for the API, and PostgreSQL for persistent data. The Docker image builds React and serves it with Django and WhiteNoise at one origin. Render Free is the web target and Neon Free is the database target. Free hosting can sleep, and its disk is ephemeral. Monitor service, database and provider allowances in their dashboards.
+
+The controlled profile uses explicit hosts, HTTPS, CSRF protection, secure cookies, opt-in evidence and closed public registration. Account email remains disabled. Recalla credentials belong only in server environment variables. Assessment results are observations and the retention engine is experimental. No predictive ML model has been approved, and hosted Gemini requires a separate smoke test.
+
+### Local verification
+
+The release passed 163 Django tests, 25 Playwright development tests and 25 production-preview tests. A separate Chromium check exercised same-origin login, direct navigation, refresh, and static and API routing. PostgreSQL verification covered a private backup restoration and idempotent initialization of a fresh database. Docker image startup and hosted checks are pending.
+
+The Phase 8 team-list optimization reduced a 20-team response from 44 SQL queries to 5 in an isolated SQLite test. [Performance report](docs/PERFORMANCE_REPORT.md)
+
+### Screenshots
+
+Local captures using disposable test data.
+
+[Organisation workspace on desktop](docs/screenshots/organisation-desktop.png) · [Recalla on mobile](docs/screenshots/recalla-mobile.png)
+
+[Deployment guide](docs/DEPLOYMENT_GUIDE.md) · [Release checklist](docs/RELEASE_CHECKLIST.md) · [v1.0.0 release notes](docs/RELEASE_NOTES_v1.0.0.md)

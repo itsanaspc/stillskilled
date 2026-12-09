@@ -61,4 +61,5 @@ export default defineConfig({
     fs: { deny: ['.env', '.env.*', '*.{crt,key,pem,pfx,sqlite,sqlite3,log}', ...privateDirectories.map((directory) => '**/' + directory + '/**')] },
   },
   preview: { proxy: apiProxy },
+  build: { sourcemap: false },
 })

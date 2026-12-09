@@ -4,7 +4,7 @@ import hooks from 'eslint-plugin-react-hooks'
 import globals from 'globals'
 
 export default tseslint.config(
-  { ignores: ['dist', '.qa', '.npm-cache'] },
+  { ignores: ['dist', 'dist-release', '.qa', '.npm-cache'] },
   js.configs.recommended,
   ...tseslint.configs.recommended,
   {

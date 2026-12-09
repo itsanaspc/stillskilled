@@ -36,6 +36,7 @@ export function PrivacyDialog({ privacy, onClose, onSaved }: { privacy: Privacy;
             setProviders((current) => event.target.checked ? [...current, provider] : current.filter((name) => name !== provider))
           }} />
         </label>
+        {provider === 'gemini' && <p className="field-hint">On Google’s free tier, submitted content and responses may be used to improve its products. Use nonsensitive inputs.</p>}
         <a className="text-link" href={terms[provider]} target="_blank" rel="noreferrer">{providerNames[provider]} terms</a>
       </div>)}
       <FormError error={mutation.error} />

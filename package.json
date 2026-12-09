@@ -1,6 +1,6 @@
 {
   "name": "stillskilled",
-  "version": "0.1.0",
+  "version": "1.0.0",
   "description": "StillSkilled – Intelligent Skill Retention and Competency Management Platform",
   "private": true,
   "type": "module",
@@ -10,6 +10,7 @@
   "scripts": {
     "dev": "vite",
     "build": "tsc --noEmit && vite build",
+    "build:release": "tsc --noEmit && vite build --base=/static/frontend/ --outDir=dist-release",
     "lint": "eslint .",
     "test": "node tests/run.mjs",
     "preview": "vite preview"
