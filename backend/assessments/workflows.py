@@ -7,7 +7,7 @@ from django.utils import timezone
 from rest_framework.exceptions import Throttled, ValidationError
 
 from core.rate_limit import consume_attempt
-from core.records import Conflict
+from core.records import Conflict, lock_account
 from skills.models import CompetencyEvidence
 from skills.selectors import owned_skills
 
@@ -49,6 +49,7 @@ def lock_skill(user, track_id):
 
 @transaction.atomic
 def start(user, version, track_id):
+    lock_account(user)
     tracked = lock_skill(user, track_id)
     if tracked.is_archived or tracked.skill_id != version.assessment.skill_id:
         raise ValidationError({"user_skill": "Choose an active tracked skill for this assessment."})

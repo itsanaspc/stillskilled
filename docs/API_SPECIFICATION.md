@@ -147,3 +147,26 @@ All paths below use the `/api/v1/` prefix, the signed-in session, private respon
 - `AdaptiveSession` adds `server_time`, `minimum`, `maximum`, `answered`, nullable `question` and nullable `result` to the history row. During an active attempt, `result` is null and `question` contains `assignment`, one-based `number`, `kind`, `content`, `difficulty`, maximum `marks` and an `options` array of `{id, content}`. Answer keys, grades and selection details are private. The terminal response has `question: null`.
 - For a choice question submit an integer option ID, or an array of distinct option IDs for `multiple`. For `short` submit nonblank text of at most 300 characters. An assignment from another question, a malformed answer or an unexpected field in the start or answer payload returns HTTP 400. Invalid auth or CSRF returns 403, other accounts' records return 404, and limits return 429 with a retry interval.
 - `result` contains `type`, `provenance`, `policy`, `status`, `stop_reason` (`target_met`, `question_limit`, `pool_exhausted`, `deadline`, `ended_by_user`), `assigned`, `answered`, `marks_awarded`, `marks_available`, `observed_percentage` (decimal string or null), `difficulty_distribution` (counts by difficulty), `outcomes` (`correct`, `incorrect`, `partial` counts), `topic_coverage` (`topic`, `assigned`, `answered`, `review_suggested` plus `difficulty` for review observations), `missing_required_topics`, `duration_seconds` and `limitations`.
+
+
+## Recalla AI (Phase 6.6)
+
+Use the prefix `/api/v1/me/recalla/`, an authenticated Django session, and the existing CSRF header for writes. Conversation, turn and request IDs are UUIDs. Tracked-skill and assessment-attempt IDs are positive integers. Times are ISO 8601.
+
+| Method and path | Body and response |
+| --- | --- |
+| `GET status/` | Returns `enabled`, `assessment_active`, configured `mode`, `max_input_chars`, and `configured_providers` rows with `name`, `mode`, `cooldown`. Configuration status does not perform a health call. |
+| `GET, PATCH preferences/` | The PATCH body is `{cloud_providers: ["gemini", "groq"]}` with either, both or neither. Returns the saved providers and `disclosure_version`. |
+| `GET, POST conversations/` | GET returns a paginated list. POST accepts `{title?}` and returns the created conversation with 201. |
+| `GET, PATCH, DELETE conversations/{id}/` | GET returns one conversation. PATCH accepts `{title}`. DELETE removes the conversation and turns, and returns 204. |
+| `GET, POST conversations/{id}/messages/` | GET lists turns newest first. POST accepts the message fields below and returns one turn. A still-running replay returns 202. |
+| `POST conversations/{id}/retry/` | Accepts `{turn_id}` and retries a failed or expired claim, retaining the original user message and ID. Returns the current turn state. |
+| `POST conversations/{id}/messages/{turn_id}/reveal/` | Accepts `{attempted: true}` for an informal exercise. Returns the turn with its suggested explanation. |
+
+History lists use the standard `count`, `next`, `previous`, `results` envelope, `page` and optional `page_size`. Conversations contain `id`, `title`, `created_at`, and `updated_at`.
+
+A message contains `request_id`, `text`, optional `intent` (`recall`, `progress`, `plan`, `challenge`, `explain`, `review`, or `assessment`), optional `personal_context`, nullable `user_skill`, and nullable `assessment:{type,id}` with type `standard` or `adaptive`. Contextual links use completed attempts. Text defaults to a 1,600-character ceiling. Unknown fields and inconsistent context return 400. Reuse the same request UUID on a transport retry. A changed payload with an existing UUID returns 409.
+
+A turn contains `id`, `request_id`, `status` (`pending`, `ready`, `failed`), `text`, `intent`, `personal_context`, nullable `user_skill`, `created_at`, nullable `answered_at`, and nullable `reply`. Replies contain `text`, `mode` (`cloud`, `local`, `rules`), nullable `provider`, `facts: [{kind,text}]`, `references: [{label,href,external}]`, optional `fallback_reason`, and optional `exercise` and revealed `explanation`.
+
+An active assessment or different pending turn yields 409. Non-owned records return 404. Missing authentication, invalid CSRF and disabled generation return 403. Account quota returns 429. Provider failures may yield a successful rule-based turn, with its provenance and a safe reason. Unexpected reply failures are safe 503 responses and can be retried when a turn was recorded.

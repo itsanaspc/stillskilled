@@ -7,6 +7,7 @@ from django.shortcuts import get_object_or_404
 from django.utils import timezone
 from rest_framework.exceptions import ValidationError
 
+from core.records import lock_account
 from skills.selectors import owned_skills
 
 from .adaptive_models import AdaptiveAssignment, AdaptiveAttempt, AdaptiveBankItem, AdaptiveStart
@@ -258,6 +259,7 @@ def session_data(attempt, rows, questions, now):
 
 @transaction.atomic
 def start(user, track_id, key, requested=None):
+    lock_account(user)
     # Lock only the membership row. Every start for that membership serializes here.
     track = get_object_or_404(
         owned_skills(user).select_for_update(of=("self",)).filter(pk=track_id)

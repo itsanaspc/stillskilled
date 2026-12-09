@@ -10,6 +10,7 @@ import type { LearningItem, Preferences, Progress, Recommendation, TopicEvidence
 import { useWorkspaceMutation } from '../features/workspace/WorkspaceUI'
 import { useWorkspaceQuery } from '../hooks/useWorkspaceQuery'
 import { mutate } from '../services/apiClient'
+import { recallaLink } from '../services/recallaApi'
 import type { Page } from '../types/workspace'
 import { daysBetween } from '../utils/dates'
 import './learning.css'
@@ -140,6 +141,7 @@ export default function Learning() {
           : !featured && <>Add a skill to get suggestions. <Link className="text-link" to="/skills">Open My Skills</Link></>}
       </Empty>}
     </LearningLoad>
+    <Link to={recallaLink('plan')} className="lp-text-button lp-more">Explain my recommended activities</Link>
     <RecommendationMethod />
   </aside>
 

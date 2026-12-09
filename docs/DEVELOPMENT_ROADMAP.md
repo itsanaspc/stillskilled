@@ -44,7 +44,15 @@ Phase 6.4 adds curated learning content, topic evidence, deterministic ranking, 
 
 Adds a separate, rule-based adaptive assessment mode and 120 questions across eight subjects. The release uses frozen, versioned question pools, server-controlled sessions and account-scoped results. Qualified topic observations can guide practice within the existing learning policy. [Adaptive assessment engine](ADAPTIVE_ASSESSMENT_ENGINE.md)
 
-## Phase 6.6 recommendation
+## Phase 6.6 · Recalla AI
+
+Adds an account-scoped learning assistant with Django-hosted Gemini and Groq adapters, optional offline Ollama, rule-based guidance, provider-specific privacy controls, persistent conversations and formal assessment safeguards. Public cloud verification belongs to the hosted release. [Recalla architecture](RECALLA_AI_ARCHITECTURE.md)
+
+## Phase 7 recommendation
+
+Verify Recalla in a small, consented usability pilot. Assess advice accuracy, understanding of provenance, free-tier fallback behavior and accessibility. Keep assistant transcripts outside assessment evidence and research exports.
+
+## Ongoing assessment validation
 
 Prioritize independent item review, accessibility and comprehension testing, and an opt-in low-stakes pilot focused on coverage, timing, repeated exposure and the usefulness of topic recommendations. Use documented acceptance criteria before considering psychometric calibration or standard-form comparability. [Adaptive validation plan](ADAPTIVE_ASSESSMENT_VALIDATION_PLAN.md)
 

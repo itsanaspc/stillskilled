@@ -10,6 +10,7 @@ import { QueryView } from '../features/workspace/WorkspaceUI'
 import { useAuth } from '../hooks/useAuth'
 import { useWorkspaceQuery } from '../hooks/useWorkspaceQuery'
 import { workspacePath } from '../services/workspaceApi'
+import { recallaLink } from '../services/recallaApi'
 import type { WorkspaceDashboard } from '../types/workspace'
 
 export default function Dashboard() {
@@ -30,6 +31,7 @@ export default function Dashboard() {
           <Metric icon={Clock3} title="Total practice duration" value={formatMinutes(summary.practice.total_minutes)} caption="Across all tracked skills" tone="amber" />
           <Metric icon={Activity} title="Practice sessions this week" value={summary.practice.weekly_sessions} caption="Since Monday · UTC" tone="purple" />
         </div>
+        <Link className="button secondary" to={recallaLink('review')}>Ask Recalla what to review</Link>
         <RetentionSummary />
         <LearningSummary mode="overview" />
         <div className="dashboard-grid">

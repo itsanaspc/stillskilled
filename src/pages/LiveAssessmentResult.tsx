@@ -5,6 +5,7 @@ import { dateTimeLabel } from '../features/workspace/display'
 import { QueryView } from '../features/workspace/WorkspaceUI'
 import { useWorkspaceQuery } from '../hooks/useWorkspaceQuery'
 import { assessmentPath } from '../services/assessmentApi'
+import { recallaLink } from '../services/recallaApi'
 import type { AssessmentFeedback, AssessmentResultDetail } from '../types/assessment'
 
 function answerText(item: AssessmentFeedback) {
@@ -24,6 +25,7 @@ export default function LiveAssessmentResult() {
     <QueryView query={query}>
       {result && <>
         <PageHeader title="Assessment results" description={result.assessment.title + ' · ' + result.assessment.scope} />
+        <Link className="button secondary" to={recallaLink('assessment', result.user_skill, { type: 'standard', id: Number(id) })}>Understand my results</Link>
         <Panel title="Server-graded score" className="result-summary" action={<ClipboardCheck size={24} />}>
           <strong>{result.percentage}%</strong>
           <p>{result.passed ? 'Passed' : 'Did not pass'} · {result.total_marks} of {result.maximum_marks} marks</p>

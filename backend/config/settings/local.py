@@ -3,10 +3,13 @@ import os
 from django.core.exceptions import ImproperlyConfigured
 from dotenv import load_dotenv
 
+from recalla.configuration import load_environment
+
 from .base import *  # noqa: F403
 from .base import BASE_DIR, environment_list
 
 load_dotenv(BASE_DIR / ".env", interpolate=False)
+RECALLA = load_environment()
 
 
 def required(name):
@@ -29,6 +32,8 @@ CSRF_TRUSTED_ORIGINS = environment_list("DJANGO_CSRF_TRUSTED_ORIGINS")
 SESSION_COOKIE_SECURE = not DEBUG
 CSRF_COOKIE_SECURE = not DEBUG
 SECURE_SSL_REDIRECT = not DEBUG
+if os.getenv("DJANGO_TRUST_PROXY_HTTPS", "false").lower() in {"true", "1"}:
+    SECURE_PROXY_SSL_HEADER = ("HTTP_X_FORWARDED_PROTO", "https")
 SECURE_HSTS_SECONDS = 0 if DEBUG else 31536000
 
 db_port = os.getenv("DB_PORT", "5432")

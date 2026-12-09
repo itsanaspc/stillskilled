@@ -66,3 +66,8 @@ The built-in limits cover application attempts. A future ingress should supply a
 ## Phase 6.4 learning privacy
 
 Learning plans and feedback are private account data for operational personalization. Learning APIs use existing session authentication, CSRF protection, database-backed generation throttling and explicit ownership checks. The topic API projects marks and topic metadata while excluding question answers and answer keys. Provider links are editorial, HTTPS-only and opened without a referrer. Resource admin excludes private plan records. See [Learning engine security](LEARNING_ENGINE_SECURITY.md).
+
+
+## Recalla AI boundary
+
+Recalla uses Django-only provider secrets, explicit provider-specific opt-in, authenticated and CSRF-protected writes, and separate PostgreSQL quotas and concurrency controls. Users can delete chat history. Completed account facts and review links are assembled server-side. Active assessments suspend new replies and informal exercise reveals. The browser displays model output as restricted Markdown text. See [Recalla security](RECALLA_SECURITY.md) and [Recalla privacy](RECALLA_PRIVACY.md).

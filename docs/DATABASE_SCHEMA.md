@@ -96,3 +96,18 @@ Migration `assessments.0005_adaptive_assessments` creates four additive tables. 
 | `AdaptiveStart` | Records the client request UUID and resulting attempt. Its unique key is the membership plus request UUID. |
 
 The PostgreSQL guards check membership in the frozen pool, grade bounds, valid timing, the configured question limit and write-once fields. The full snapshot keeps answer material private and preserves attempts through bank version changes. History queries omit the snapshot. Account data deletion cascades through the membership to adaptive sessions, receipts and assignments. The fixed-form evidence, retention and research tables have no adaptive result linkage.
+
+
+## Phase 6.6 Recalla
+
+`recalla.0001_initial` creates the following tables.
+
+| Model | Data and constraints |
+| --- | --- |
+| `Preference` | One row per account, with explicitly allowed cloud providers, disclosure version and update time. |
+| `Conversation` | Account-scoped UUID, title, and timestamps. A composite index supports per-account history. |
+| `Turn` | A user request and its paired assistant reply, provenance and timestamps. Conversation plus request UUID is unique. A partial unique constraint permits one pending row in each conversation and transactional account locking serializes claims across its conversations. State checks constrain the pending, ready and failed fields. Conversation deletion cascades to all turns. |
+| `Counter` | User-independent counts by UTC day/provider/outcome, a shared lease-allocation lock, and provider cooldown timestamps. |
+| `ProviderLease` | An expiring slot per live upstream call. Independent leases ensure deleting a conversation cannot immediately free an in-flight provider slot. |
+
+The existing hashed request windows enforce account message rates. Stored replies include the safe facts and references the user saw. There are no links to training exports, competency evidence or model registry tables.

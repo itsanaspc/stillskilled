@@ -216,3 +216,41 @@ Remove-Item Env:SKILLEXPIRY_TEST_PREVIEW
 ```
 
 Start the backend with `python backend/manage.py runserver` and the frontend with `npm.cmd run dev` in separate terminals. See [Adaptive engine](docs/ADAPTIVE_ASSESSMENT_ENGINE.md), [Selection policy](docs/ADAPTIVE_SELECTION_POLICY.md), [Security](docs/ADAPTIVE_ASSESSMENT_SECURITY.md) and [Validation plan](docs/ADAPTIVE_ASSESSMENT_VALIDATION_PLAN.md).
+
+
+## Recalla AI
+
+Phase 6.6 adds the account-scoped Recalla learning assistant. The default rule-based mode works without external credentials. For public use the hosted Django backend can call Gemini or Groq using backend environment variables. Ollama is optional and intended for a trusted local or self-hosted instance. Users grant cloud authorization per provider inside the app.
+
+```powershell
+Set-Location 'E:\SaaS Project'
+conda activate skillexpiry
+python backend/manage.py migrate --noinput
+python backend/manage.py runserver
+```
+
+Run `npm.cmd run dev` in a second terminal. Open **Recalla AI** after signing in.
+
+```powershell
+python tests/postgres_recall_smoke.py
+python backend/manage.py check
+python backend/manage.py migrate --check
+python -m pip check
+python -m ruff check backend tests
+python -m ruff format --check backend/recalla tests/postgres_recall_smoke.py
+Push-Location backend
+python manage.py test --settings=config.settings.test
+python manage.py makemigrations --check --dry-run --settings=config.settings.test
+Pop-Location
+npm.cmd run lint
+node node_modules/typescript/bin/tsc --noEmit
+npm.cmd run build
+$env:SKILLEXPIRY_TEST_PYTHON = (Get-Command python).Source
+$env:SKILLEXPIRY_TEST_BROWSER_CHANNEL = 'chrome'
+npm.cmd test
+$env:SKILLEXPIRY_TEST_PREVIEW = '1'
+npm.cmd test
+Remove-Item Env:SKILLEXPIRY_TEST_PREVIEW
+```
+
+[Architecture](docs/RECALLA_AI_ARCHITECTURE.md) · [Provider setup](docs/RECALLA_PROVIDER_SETUP.md) · [Security](docs/RECALLA_SECURITY.md) · [Privacy](docs/RECALLA_PRIVACY.md) · [Hosting](docs/RECALLA_DEPLOYMENT.md) · [User guide](docs/RECALLA_USER_GUIDE.md)

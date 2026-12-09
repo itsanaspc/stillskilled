@@ -23,6 +23,7 @@ INSTALLED_APPS = [
     "assessments",
     "retention",
     "learning",
+    "recalla",
     "research",
 ]
 MIDDLEWARE = [

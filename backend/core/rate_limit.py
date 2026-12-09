@@ -9,9 +9,9 @@ from django.utils.crypto import salted_hmac
 from .models import AuthAttemptWindow
 
 
-def consume_attempt(scope, identifier):
+def consume_attempt(scope, identifier, *, policy=None):
     """Return None if accepted, or the number of seconds until the next window."""
-    limit, duration = settings.AUTH_RATE_LIMITS[scope]
+    limit, duration = policy if policy is not None else settings.AUTH_RATE_LIMITS[scope]
     timestamp = timezone.now().timestamp()
     window_end = (int(timestamp) // duration + 1) * duration
     key = salted_hmac(

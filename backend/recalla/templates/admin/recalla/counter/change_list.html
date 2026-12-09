@@ -1,0 +1,10 @@
+{% extends "admin/change_list.html" %}
+
+{% block content %}
+  <section class="module">
+    <h2>Recalla configuration</h2>
+    <p>{% if recalla_enabled %}Enabled{% else %}Disabled{% endif %}</p>
+    <p>Configured generation providers: {{ recalla_providers|join:", "|default:"None" }}</p>
+  </section>
+  {{ block.super }}
+{% endblock %}

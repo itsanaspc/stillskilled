@@ -1,6 +1,7 @@
 from collections.abc import Mapping
 from datetime import UTC, datetime, time
 
+from django.contrib.auth import get_user_model
 from django.db import transaction
 from django.shortcuts import get_object_or_404
 from django.utils import timezone
@@ -8,6 +9,10 @@ from django.utils.dateparse import parse_datetime
 from rest_framework import serializers
 from rest_framework.exceptions import APIException, ValidationError
 from rest_framework.pagination import PageNumberPagination
+
+
+def lock_account(user):
+    get_user_model().objects.select_for_update().only("pk").get(pk=user.pk)
 
 
 class StrictFieldsMixin:

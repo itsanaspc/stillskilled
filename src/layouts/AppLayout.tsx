@@ -1,5 +1,5 @@
 import { useEffect, useRef, useState, type KeyboardEvent as ReactKeyboardEvent } from 'react'
-import { Activity, BarChart3, BookOpenCheck, Building2, LayoutDashboard, ListChecks, LogOut, Menu, PanelLeftClose, PanelLeftOpen, Settings, ShieldCheck, Target, X } from 'lucide-react'
+import { Activity, BarChart3, BookOpenCheck, Building2, LayoutDashboard, ListChecks, LogOut, Menu, PanelLeftClose, PanelLeftOpen, RotateCcw, Settings, ShieldCheck, Target, X } from 'lucide-react'
 import { Link, NavLink, Outlet, useLocation } from 'react-router'
 import { Brand, ThemeToggle } from '../components/UI'
 import { useAuth } from '../hooks/useAuth'
@@ -10,6 +10,7 @@ const links = [
   { to: '/assessments', name: 'Assessments', icon: ListChecks },
   { to: '/practice', name: 'Practice Centre', icon: Activity },
   { to: '/learning', name: 'Learning Plan', icon: BookOpenCheck },
+  { to: '/recalla', name: 'Recalla AI', icon: RotateCcw },
   { to: '/analytics', name: 'Analytics', icon: BarChart3 },
   { to: '/passport', name: 'Competency Passport', icon: ShieldCheck },
   { to: '/organisation', name: 'Organisation preview', icon: Building2 },
@@ -81,11 +82,11 @@ export function AppLayout() {
       <div className="sidebar-main">
         <p className="nav-caption">Workspace</p>
         <nav aria-label="Workspace">
-          {links.slice(0, 7).map(({ to, name, icon: Icon }) => <NavLink key={to} to={to} title={name} aria-label={name} onClick={() => setMobile(false)}><Icon size={19} /><span>{name}</span></NavLink>)}
+          {links.slice(0, 8).map(({ to, name, icon: Icon }) => <NavLink key={to} to={to} title={name} aria-label={name} onClick={() => setMobile(false)}><Icon size={19} /><span>{name}</span></NavLink>)}
         </nav>
         <p className="nav-caption manage-caption">Manage</p>
         <nav aria-label="Manage">
-          {links.slice(7).map(({ to, name, icon: Icon }) => <NavLink key={to} to={to} title={name} aria-label={name} onClick={() => setMobile(false)}><Icon size={19} /><span>{name}</span></NavLink>)}
+          {links.slice(8).map(({ to, name, icon: Icon }) => <NavLink key={to} to={to} title={name} aria-label={name} onClick={() => setMobile(false)}><Icon size={19} /><span>{name}</span></NavLink>)}
         </nav>
       </div>
       <div className="sidebar-bottom"><span className="sidebar-demo"><BookOpenCheck size={17} /><span>Personal workspace</span></span>
