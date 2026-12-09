@@ -1,12 +1,12 @@
-import { useEffect, useRef, useState, type FormEvent } from 'react'
-import { useNavigate, useParams, useSearchParams } from 'react-router'
-import { BookOpen, Brain, CalendarDays, ChartNoAxesCombined, ChevronDown, CircleHelp, ListChecks, LockKeyhole, Pencil, Plus, Send, Trash2 } from 'lucide-react'
+import { useEffect, useLayoutEffect, useRef, useState, type FormEvent, type Ref } from 'react'
+import { BookOpen, Brain, CalendarDays, ChartNoAxesCombined, ChevronDown, CircleHelp, ListChecks, LockKeyhole, Maximize2, Minimize2, Pencil, Plus, Send, Trash2, X } from 'lucide-react'
 import { Dialog, FormError } from '../components/UI'
 import { PrivacyDialog, RecallaMark, TurnCard } from '../features/recalla/RecallaCards'
 import { ConfirmAction, Pager, QueryView, useWorkspaceMutation } from '../features/workspace/WorkspaceUI'
 import { useWorkspaceQuery } from '../hooks/useWorkspaceQuery'
-import { ApiError, describeError, request } from '../services/apiClient'
-import { recallaApi, recallaPath, type AssessmentReference, type Conversation, type Intent, type Message, type Privacy, type RecallaStatus, type Turn } from '../services/recallaApi'
+import { describeError, request } from '../services/apiClient'
+import type { useRecallaStatus } from '../features/recalla/useRecallaStatus'
+import { recallaApi, recallaPath, type AssessmentReference, type Conversation, type Intent, type Message, type Privacy, type Turn } from '../services/recallaApi'
 import { getAllWorkspacePages, workspacePath } from '../services/workspaceApi'
 import type { Page, TrackedSkill } from '../types/workspace'
 import './recalla.css'
@@ -44,20 +44,50 @@ function RenameDialog({ chat, close, saved }: { chat: Conversation; close(): voi
   </Dialog>
 }
 
-function Workspace({ params }: { params: URLSearchParams }) {
-  const { id } = useParams()
-  const navigate = useNavigate()
+function promptContext(params: URLSearchParams | null) {
+  const action = actions.find((item) => item.intent === params?.get('intent'))
+  const resultType = params?.get('resultType')
+  const resultId = positiveNumber(params?.get('result') ?? null)
+  const assessment: AssessmentReference | null = params?.get('intent') === 'assessment' && resultId && (resultType === 'standard' || resultType === 'adaptive')
+    ? { type: resultType, id: resultId } : null
+  const intent: Intent = assessment ? 'assessment' : action?.intent ?? 'explain'
+  return {
+    intent, assessment,
+    skill: positiveNumber(params?.get('skill') ?? null),
+    prompt: assessment ? 'Help me understand this completed result.' : action?.prompt ?? '',
+  }
+}
+
+interface WorkspaceProps {
+  id?: string
+  select(id?: string): void
+  context: URLSearchParams | null
+  status: ReturnType<typeof useRecallaStatus>
+  mode: 'full' | 'floating' | 'hidden'
+  minimize(): void
+  expand(): void
+  closeButton: Ref<HTMLButtonElement>
+}
+
+export function RecallaWorkspace({ id, select, context, status, mode, minimize, expand, closeButton }: WorkspaceProps) {
+  const compact = mode !== 'full'
   const [page, setPage] = useState(1)
   const [historyOpen, setHistoryOpen] = useState(false)
-  const [draft, setDraft] = useState(() => {
-    if (params.get('intent') === 'assessment') return 'Help me understand this completed result.'
-    return actions.find((action) => action.intent === params.get('intent'))?.prompt ?? ''
-  })
-  const [intent, setIntent] = useState<Intent>(() => {
-    if (params.get('intent') === 'assessment') return 'assessment'
-    return actions.find((action) => action.intent === params.get('intent'))?.intent ?? 'explain'
-  })
-  const [skill, setSkill] = useState(positiveNumber(params.get('skill')))
+  const [appliedContext, setAppliedContext] = useState(context)
+  const [draft, setDraft] = useState(() => promptContext(context).prompt)
+  const [draftEdited, setDraftEdited] = useState(false)
+  const [intent, setIntent] = useState(() => promptContext(context).intent)
+  const [skill, setSkill] = useState(() => promptContext(context).skill)
+  if (appliedContext !== context) {
+    const next = promptContext(context)
+    setAppliedContext(context)
+    setIntent(next.intent)
+    setSkill(next.skill)
+    if (!draftEdited || !draft.trim()) {
+      setDraft(next.prompt)
+      setDraftEdited(false)
+    }
+  }
   const [personal, setPersonal] = useState(true)
   const [dialog, setDialog] = useState<'privacy' | 'rename' | 'delete'>()
   const [pending, setPending] = useState(false)
@@ -69,17 +99,18 @@ function Workspace({ params }: { params: URLSearchParams }) {
   const composer = useRef<HTMLTextAreaElement>(null)
   const stream = useRef<HTMLDivElement>(null)
   const busy = useRef(false)
-  const status = useWorkspaceQuery<RecallaStatus>(recallaPath.status)
+  const activeRequest = useRef<AbortController | null>(null)
+  const selectLatest = useRef(select)
+  useLayoutEffect(() => { selectLatest.current = select }, [select])
+  useEffect(() => () => activeRequest.current?.abort(), [])
   const privacy = useWorkspaceQuery<Privacy>(recallaPath.privacy)
   const chats = useWorkspaceQuery<Page<Conversation>>(recallaPath.chats(page))
   const chat = useWorkspaceQuery<Conversation>(id ? recallaPath.chat(id) : null)
   const messages = useWorkspaceQuery<Page<Turn>>(id ? recallaPath.messages(id) : null)
   const skills = useWorkspaceQuery<TrackedSkill[]>(workspacePath.portfolio({ status: 'all' }), getAllWorkspacePages<TrackedSkill>)
   const olderLoad = useWorkspaceMutation()
-  const resultType = params.get('resultType')
-  const resultId = positiveNumber(params.get('result'))
-  const assessment: AssessmentReference | null = intent === 'assessment' && resultId && (resultType === 'standard' || resultType === 'adaptive')
-    ? { type: resultType, id: resultId } : null
+  const selectedAssessment = promptContext(appliedContext).assessment
+  const assessment = intent === 'assessment' ? selectedAssessment : null
   const olderPage = older?.chat === id ? older : undefined
   const rows = new Map<string, Turn>()
   for (const turn of [...(olderPage?.rows ?? []), ...(messages.data?.results ?? []), ...Object.values(updated?.chat === id ? updated?.rows ?? {} : {})]) {
@@ -103,7 +134,7 @@ function Workspace({ params }: { params: URLSearchParams }) {
 
   useEffect(() => {
     if (stream.current && newest) stream.current.scrollTop = stream.current.scrollHeight
-  }, [newest, id, pending, messages.loading])
+  }, [newest, id, pending, messages.loading, mode])
 
   function storeTurn(target: string, turn: Turn) {
     setUpdated((current) => {
@@ -127,24 +158,30 @@ function Workspace({ params }: { params: URLSearchParams }) {
     setPending(true)
     setFailure('')
     setNotice('')
+    const controller = new AbortController()
+    activeRequest.current = controller
     let target = submission.chat
     try {
       if (!target) {
-        const created = await recallaApi.create()
+        const created = await recallaApi.create(controller.signal)
+        if (controller.signal.aborted) return
         target = created.id
-        navigate('/recalla/' + target + (params.size ? '?' + params : ''), { replace: true })
+        selectLatest.current(target)
       }
-      const turn = await recallaApi.send(target, submission.message)
+      const turn = await recallaApi.send(target, submission.message, controller.signal)
+      if (controller.signal.aborted) return
       setDraft('')
+      setDraftEdited(false)
       setFailedSubmission(undefined)
       settle(target, turn)
     } catch (error) {
+      if (controller.signal.aborted) return
       setFailure(describeError(error))
       setFailedSubmission({ ...submission, chat: target })
-      if (error instanceof ApiError && error.code === 'assessment_active') status.reload()
       if (target) { messages.reload(); chats.reload() }
     } finally {
-      setPending(false)
+      if (!controller.signal.aborted) setPending(false)
+      activeRequest.current = null
       busy.current = false
     }
   }
@@ -171,14 +208,16 @@ function Workspace({ params }: { params: URLSearchParams }) {
     busy.current = true
     setPending(true)
     setFailure('')
+    const controller = new AbortController()
+    activeRequest.current = controller
     try {
-      const result = await recallaApi.retry(id, turn.id)
-      settle(id, result)
+      const result = await recallaApi.retry(id, turn.id, controller.signal)
+      if (!controller.signal.aborted) settle(id, result)
     } catch (error) {
-      setFailure(describeError(error))
-      status.reload()
+      if (!controller.signal.aborted) setFailure(describeError(error))
     } finally {
-      setPending(false)
+      if (!controller.signal.aborted) setPending(false)
+      activeRequest.current = null
       busy.current = false
     }
   }
@@ -187,9 +226,10 @@ function Workspace({ params }: { params: URLSearchParams }) {
     setFailure('')
     setNotice('')
     setDraft('')
+    setDraftEdited(false)
     setFailedSubmission(undefined)
     setHistoryOpen(false)
-    navigate(target ? '/recalla/' + target : '/recalla')
+    select(target)
     if (!target) requestAnimationFrame(() => composer.current?.focus())
   }
 
@@ -201,13 +241,15 @@ function Workspace({ params }: { params: URLSearchParams }) {
     )
   }
 
-  return <section className="recalla-shell" aria-label="Recalla AI">
+  return <section className={'recalla-shell' + (compact ? ' recalla-compact' : '')} aria-label="Recalla AI">
     <aside className="recalla-history">
       <div className="recalla-history-bar">
         <button className="button secondary compact" onClick={() => openConversation()} disabled={pending}><Plus size={17} /> New conversation</button>
         <button className="button secondary compact recalla-history-toggle" aria-controls="recalla-history-list" aria-expanded={historyOpen} onClick={() => setHistoryOpen(!historyOpen)}>
           History <ChevronDown size={15} />
         </button>
+        {compact && latest?.reply && <span className="badge neutral">{latest.reply.mode === 'cloud' ? 'Cloud AI' : latest.reply.mode === 'local' ? 'Local AI' : 'Rule-based guidance'}</span>}
+        {compact && !latest?.reply && status.data && !hasGenerative && <span className="badge neutral">Rule-based guidance</span>}
       </div>
       <div className={'recalla-history-list' + (historyOpen ? ' is-open' : '')} id="recalla-history-list">
         <h2>History</h2>
@@ -226,16 +268,19 @@ function Workspace({ params }: { params: URLSearchParams }) {
     <div className="recalla-chat">
       <header className="recalla-header">
         <div className="recalla-identity"><span className="recalla-icon"><RecallaMark size={28} /></span>
-          <div><h1>Recalla</h1><p>Intelligence by StillSkilled</p></div></div>
+          <div><h1>Recalla</h1><p>{compact ? 'Recall. Reinforce. Retain.' : 'Intelligence by StillSkilled'}</p></div></div>
         <div className="recalla-header-actions">
           {chat.data && <>
             <button className="icon-button" aria-label="Rename conversation" title="Rename conversation" onClick={() => setDialog('rename')} disabled={pending}><Pencil size={17} /></button>
             <button className="icon-button" aria-label="Delete conversation" title="Delete conversation" onClick={() => setDialog('delete')} disabled={pending}><Trash2 size={17} /></button>
           </>}
-          <button className="button secondary compact" disabled={!privacy.data} onClick={() => setDialog('privacy')}><LockKeyhole size={15} /> AI privacy</button>
+          <button className={compact ? 'icon-button' : 'button secondary compact'} aria-label="AI privacy" title="AI privacy" disabled={!privacy.data} onClick={() => setDialog('privacy')}><LockKeyhole size={16} />{!compact && ' AI privacy'}</button>
+          {compact && <button type="button" className="icon-button" aria-label="Expand to full-screen" title="Expand to full-screen" onClick={expand}><Maximize2 size={17} /></button>}
+          <button type="button" ref={closeButton} className="icon-button" aria-label={compact ? 'Close Recalla' : 'Minimize to floating assistant'} title={compact ? 'Close Recalla' : 'Minimize to floating assistant'} onClick={minimize}>{compact ? <X size={19} /> : <Minimize2 size={17} />}</button>
         </div>
       </header>
 
+      <span className="recalla-sr-only" role="status">{latest?.status === 'ready' ? 'Recalla reply ' + turns.length + ' available. ' + (latest.reply?.mode === 'rules' ? 'Rule-based guidance.' : latest.reply?.mode === 'cloud' ? 'Cloud AI.' : 'Local AI.') : ''}</span>
       <div className="recalla-stream" ref={stream} aria-label="Message history">
         {id ? <QueryView query={messages} label="Loading messages…">
           {chat.data && <h2 className="recalla-thread-title">{chat.data.title}</h2>}
@@ -246,10 +291,10 @@ function Workspace({ params }: { params: URLSearchParams }) {
         </QueryView> : <div className="recalla-empty">
           <span className="recalla-hero-icon"><RecallaMark size={36} /></span>
           <h2>What will you recall today?</h2>
-          <p>Recall. Reinforce. Retain.</p>
+          {!compact && <p>Recall. Reinforce. Retain.</p>}
           <div className="recalla-suggestions">
             {actions.map(({ intent: action, label, prompt, icon: Icon }) => <button key={action} type="button" disabled={blocked || pending}
-              onClick={() => { setIntent(action); setDraft(prompt); composer.current?.focus() }}>
+              onClick={() => { setIntent(action); setDraft(prompt); setDraftEdited(false); composer.current?.focus() }}>
               <Icon size={18} /> {label}
             </button>)}
           </div>
@@ -271,14 +316,14 @@ function Workspace({ params }: { params: URLSearchParams }) {
           <div className="recalla-skill-field"><label htmlFor="recalla-focus">Focus</label>
             <select id="recalla-focus" value={intent} disabled={pending} onChange={(event) => setIntent(event.target.value as Intent)}>
               {actions.map((action) => <option key={action.intent} value={action.intent}>{action.label}</option>)}
-              {resultId && <option value="assessment">Assessment explanation</option>}
+              {selectedAssessment && <option value="assessment">Assessment explanation</option>}
             </select>
           </div>
         </div>
         <label className="recalla-message-label" htmlFor="recalla-message">Message</label>
         <div className="recalla-input-row">
           <textarea id="recalla-message" ref={composer} value={draft} placeholder="Ask Recalla…" rows={2} maxLength={maximum}
-            onChange={(event) => setDraft(event.target.value)} disabled={blocked || pending || needsPolling}
+            onChange={(event) => { setDraft(event.target.value); setDraftEdited(true) }} disabled={blocked || pending || needsPolling}
             onKeyDown={(event) => {
               if ((event.ctrlKey || event.metaKey) && event.key === 'Enter') { event.preventDefault(); submit() }
             }} />
@@ -287,24 +332,19 @@ function Workspace({ params }: { params: URLSearchParams }) {
         <FormError error={failure} />
         {failure && failedSubmission && <button type="button" className="button secondary compact" disabled={blocked || pending} onClick={() => void send(failedSubmission)}>Retry message</button>}
         {notice && <p role="status">{notice}</p>}
-        <p className="field-hint">{hasGenerative ? 'AI explanations can be mistaken.' : 'Rule-based guidance only.'} Use formal assessments for graded evidence.</p>
+        <p className="field-hint">{hasGenerative ? 'AI explanations can be mistaken. ' : compact ? '' : 'Rule-based guidance only. '}Use formal assessments for graded evidence.</p>
       </form>
     </div>
 
-    {dialog === 'privacy' && privacy.data && <PrivacyDialog privacy={privacy.data} onClose={() => setDialog(undefined)} onSaved={() => {
+    {mode !== 'hidden' && dialog === 'privacy' && privacy.data && <PrivacyDialog privacy={privacy.data} onClose={() => setDialog(undefined)} onSaved={() => {
       setDialog(undefined); privacy.reload(); status.reload(); setNotice('AI privacy settings saved.')
     }} />}
-    {dialog === 'rename' && chat.data && <RenameDialog chat={chat.data} close={() => setDialog(undefined)} saved={() => {
+    {mode !== 'hidden' && dialog === 'rename' && chat.data && <RenameDialog chat={chat.data} close={() => setDialog(undefined)} saved={() => {
       setDialog(undefined); chat.reload(); chats.reload(); setNotice('Conversation renamed.')
     }} />}
-    {dialog === 'delete' && chat.data && <ConfirmAction title="Delete conversation?" action="Delete conversation" destructive
+    {mode !== 'hidden' && dialog === 'delete' && chat.data && <ConfirmAction title="Delete conversation?" action="Delete conversation" destructive
       onClose={() => setDialog(undefined)} execute={() => recallaApi.remove(chat.data!.id)} onSuccess={() => {
         setDialog(undefined); openConversation(); setPage(1); chats.reload()
       }}>This permanently removes the conversation and its saved messages from StillSkilled.</ConfirmAction>}
   </section>
-}
-
-export default function Recalla() {
-  const [params] = useSearchParams()
-  return <Workspace key={params.toString()} params={params} />
 }

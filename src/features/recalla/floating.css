@@ -1,0 +1,151 @@
+.recalla-launcher {
+  --recalla-edge: max(1.5rem, env(safe-area-inset-right));
+  --recalla-bottom: max(1.5rem, env(safe-area-inset-bottom));
+  position: fixed;
+  z-index: 12;
+  right: var(--recalla-edge);
+  bottom: var(--recalla-bottom);
+}
+
+.recalla-launch-button {
+  width: 3.75rem;
+  height: 3.75rem;
+  display: grid;
+  place-items: center;
+  padding: 0;
+  border: 1px solid #aedb68;
+  border-radius: 50%;
+  background: #c9fb83;
+  color: #1c3216;
+  box-shadow: 0 .4rem 1.4rem #14280d32;
+  cursor: pointer;
+  transition: transform .16s ease, box-shadow .16s ease;
+}
+
+.recalla-launch-button:hover {
+  transform: translateY(-2px);
+  box-shadow: 0 .55rem 1.6rem #14280d49;
+}
+
+.recalla-tooltip {
+  position: absolute;
+  top: 50%;
+  right: calc(100% + .6rem);
+  transform: translateY(-50%);
+  width: max-content;
+  padding: .3rem .55rem;
+  border: 1px solid var(--border);
+  border-radius: .4rem;
+  background: var(--panel);
+  color: var(--text);
+  font-size: .8rem;
+  visibility: hidden;
+  pointer-events: none;
+}
+
+.recalla-launcher:hover .recalla-tooltip,
+.recalla-launch-button:focus + .recalla-tooltip { visibility: visible; }
+
+[data-recalla-context-link][aria-disabled="true"] { opacity: .6; cursor: not-allowed; }
+
+.workspace:has(.recalla-launcher) { padding-bottom: max(6rem, calc(env(safe-area-inset-bottom) + 4rem)); }
+
+.recalla-floating-panel {
+  position: fixed;
+  z-index: 11;
+  right: max(1.5rem, env(safe-area-inset-right));
+  bottom: calc(max(1.5rem, env(safe-area-inset-bottom)) + 4.5rem + var(--recalla-keyboard-offset, 0px));
+  width: min(26.5rem, calc(100vw - 3rem));
+  height: min(40rem, calc(100dvh - 7rem - var(--recalla-keyboard-offset, 0px)));
+  border-radius: 1rem;
+  box-shadow: 0 1rem 3rem #101a1060;
+}
+
+.recalla-floating-panel .recalla-shell {
+  width: 100%;
+  height: 100%;
+  min-height: 0;
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  grid-template-rows: auto auto minmax(0, 1fr) auto;
+}
+
+.recalla-floating-panel .recalla-chat { display: contents; }
+.recalla-compact .recalla-header { grid-row: 1; padding: .65rem .75rem; gap: .3rem; }
+.recalla-compact .recalla-identity { gap: .4rem; }
+.recalla-compact .recalla-identity h1 { font-size: 1.1rem; }
+.recalla-compact .recalla-identity p { font-size: .72rem; }
+.recalla-compact .recalla-icon { padding: .4rem; border-radius: .7rem; }
+.recalla-compact .recalla-header-actions { gap: .1rem; }
+.recalla-compact .recalla-header-actions .icon-button { width: 2rem; height: 2rem; }
+.recalla-compact .recalla-history {
+  grid-row: 2;
+  padding: .4rem .75rem;
+  gap: .3rem;
+  border-inline-end: 0;
+  border-bottom: 1px solid var(--border);
+}
+.recalla-compact .recalla-history-list { display: none; max-height: 8rem; }
+.recalla-compact .recalla-history-list.is-open { display: block; }
+.recalla-compact .recalla-history-list h2 { display: none; }
+.recalla-compact .recalla-history-toggle.button { display: inline-flex; }
+.recalla-compact .recalla-stream { grid-row: 3; padding: .7rem .8rem; font-size: .88rem; }
+.recalla-compact .recalla-composer { grid-row: 4; padding: .55rem .75rem; gap: .3rem; }
+.recalla-compact .recalla-input-row textarea { max-height: 5rem; font-size: 1rem; }
+.recalla-compact .recalla-composer .field-hint { font-size: .72rem; }
+.recalla-compact .recalla-empty { place-content: safe center; gap: .45rem; padding: .3rem 0; }
+.recalla-compact .recalla-empty h2 { font-size: clamp(1.2rem, 4vw, 1.5rem); }
+.recalla-compact .recalla-hero-icon { padding: .45rem; border-radius: .75rem; }
+.recalla-compact .recalla-hero-icon svg { width: 1.6rem; height: 1.6rem; }
+.recalla-compact .recalla-suggestions { width: min(100%, 22rem); margin-top: .25rem; gap: .35rem; }
+.recalla-compact .recalla-suggestions button { min-height: 2.15rem; font-size: .78rem; padding: .3rem .45rem; }
+.recalla-compact .recalla-suggestions button svg { width: .9rem; }
+.recalla-compact .recalla-context { gap: .25rem .55rem; }
+
+.recalla-sr-only {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  margin: -1px;
+  overflow: hidden;
+  clip-path: inset(50%);
+  white-space: nowrap;
+}
+
+.recalla-launch-button:focus-visible, .recalla-floating-panel :focus-visible {
+  outline: 2px solid var(--green-text);
+  outline-offset: 2px;
+}
+
+@media (max-width: 640px) {
+  .recalla-launcher {
+    --recalla-edge: max(1rem, env(safe-area-inset-right));
+    --recalla-bottom: max(1rem, env(safe-area-inset-bottom));
+  }
+  .recalla-launch-button { width: 3.25rem; height: 3.25rem; }
+  .recalla-launcher:has([aria-expanded="true"]) { display: none; }
+  .recalla-floating-panel {
+    top: max(4rem, env(safe-area-inset-top));
+    right: max(.5rem, env(safe-area-inset-right));
+    left: max(.5rem, env(safe-area-inset-left));
+    bottom: calc(max(.5rem, env(safe-area-inset-bottom)) + var(--recalla-keyboard-offset, 0px));
+    width: auto;
+    height: auto;
+  }
+  .recalla-compact .recalla-context select { max-width: 7.5rem; }
+  .recalla-floating-panel[data-keyboard="open"] { top: max(.35rem, env(safe-area-inset-top)); }
+  .recalla-floating-panel[data-keyboard="open"] .recalla-history-list { max-height: 3.5rem; }
+  .recalla-floating-panel[data-keyboard="open"] .recalla-composer .field-hint { display: none; }
+}
+
+@media (max-width: 640px) and (max-height: 460px) {
+  .recalla-floating-panel { top: max(.35rem, env(safe-area-inset-top)); }
+  .recalla-compact .recalla-history-list { max-height: 3.5rem; }
+  .recalla-compact .recalla-header { padding-block: .32rem; }
+  .recalla-compact .recalla-composer .field-hint { display: none; }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .recalla-launch-button { transition: none; }
+  .recalla-launch-button:hover { transform: none; }
+}

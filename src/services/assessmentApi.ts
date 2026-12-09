@@ -1,5 +1,6 @@
 import type { AnswerRow, AssessmentAttempt, AssessmentResult, AssessmentSchedule } from '../types/assessment'
 import { mutate, request } from './apiClient'
+import { announceAssessmentActivity } from './assessmentActivity'
 
 function query(path: string, fields: Record<string, string | number | undefined>) {
   const params = new URLSearchParams()
@@ -27,8 +28,16 @@ export async function loadTimedAttempt(path: string, signal: AbortSignal) {
 }
 
 export const assessmentApi = {
-  start: (id: number, track: number) => mutate<AssessmentAttempt>(assessmentPath.detail(id) + 'start/', 'POST', { user_skill: track }),
+  start: async (id: number, track: number) => {
+    const attempt = await mutate<AssessmentAttempt>(assessmentPath.detail(id) + 'start/', 'POST', { user_skill: track })
+    announceAssessmentActivity(attempt.status === 'in_progress')
+    return attempt
+  },
   save: (id: number, responses: AnswerRow[]) => mutate<AssessmentAttempt>(assessmentPath.attempt(id) + 'responses/', 'PATCH', { responses }),
-  submit: (id: number, responses: AnswerRow[]) => mutate<AssessmentResult>(assessmentPath.attempt(id) + 'submit/', 'POST', { responses }),
+  submit: async (id: number, responses: AnswerRow[]) => {
+    const result = await mutate<AssessmentResult>(assessmentPath.attempt(id) + 'submit/', 'POST', { responses })
+    announceAssessmentActivity()
+    return result
+  },
   schedule: (track: number, interval_days: number, enabled: boolean) => mutate<AssessmentSchedule>('me/assessment-schedule/' + track + '/', 'PATCH', { interval_days, enabled }),
 }

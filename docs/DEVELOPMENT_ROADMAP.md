@@ -48,6 +48,10 @@ Adds a separate, rule-based adaptive assessment mode and 120 questions across ei
 
 Adds an account-scoped learning assistant with Django-hosted Gemini and Groq adapters, optional offline Ollama, rule-based guidance, provider-specific privacy controls, persistent conversations and formal assessment safeguards. Public cloud verification belongs to the hosted release. [Recalla architecture](RECALLA_AI_ARCHITECTURE.md)
 
+## Phase 6.6.1 · Floating Recalla workspace
+
+Recalla opens from an authenticated workspace launcher and contextual links. The floating panel and dedicated workspace share conversation and draft state. Formal assessment activity hides the floating launcher and panel. [Recalla user guide](RECALLA_USER_GUIDE.md)
+
 ## Phase 7 recommendation
 
 Verify Recalla in a small, consented usability pilot. Assess advice accuracy, understanding of provenance, free-tier fallback behavior and accessibility. Keep assistant transcripts outside assessment evidence and research exports.

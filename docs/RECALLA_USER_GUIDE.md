@@ -1,6 +1,6 @@
 # Use Recalla
 
-Sign in to StillSkilled and open **Recalla AI**. Choose a suggested action or type a message. Select a tracked skill for focused guidance and use **Personal context** to control whether the request uses your workspace. Use **AI privacy** to authorize or revoke each cloud provider.
+Sign in to StillSkilled and choose **Ask Recalla** in the lower-right corner. Use the floating panel on any workspace page or choose **Expand to full-screen** for the dedicated workspace. Choose a suggested action or type a message. Select a tracked skill for focused guidance and use **Personal context** to control whether the request uses your workspace. Use **AI privacy** to authorize or revoke each cloud provider.
 
 - **Recall a skill** gives a refresher and a question to try from memory.
 - **Analyse my skills** separates recorded practice, measured assessments, self-reported proficiency and experimental retention.
@@ -11,4 +11,4 @@ Sign in to StillSkilled and open **Recalla AI**. Choose a suggested action or ty
 
 Responses show **Cloud AI**, **Local AI**, or **Rule-based guidance**. The separate StillSkilled context panel shows the records used. Follow the validated references for completed results, reviewed resources and actions in the app.
 
-The sidebar lists saved conversations. On mobile, open **History** to see the list. Use the header controls to rename or delete a conversation. Use **Copy response** to copy assistant text, and retry a failed message without creating a duplicate. While a formal assessment is active, finish or end it before asking for a new reply or revealing an informal explanation.
+Open **History** in the floating panel or use the history rail in the dedicated workspace. The assistant retains the current conversation and draft as you navigate, minimize or expand it. Unsaved drafts belong to the current signed-in workspace tab and clear on reload or sign-out. Use the header controls to rename or delete a conversation. Use **Copy response** to copy assistant text, and retry a failed message without creating a duplicate. While a formal assessment is active, finish or end it before asking for a new reply or revealing an informal explanation.

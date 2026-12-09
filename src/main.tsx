@@ -6,6 +6,7 @@ import { brandCopy } from './config/brandCopy'
 import { AuthProvider } from './context/AuthContext'
 import { useAuth } from './hooks/useAuth'
 import { AppLayout } from './layouts/AppLayout'
+import { RecallaProvider } from './features/recalla/RecallaContext'
 import { PublicLayout } from './layouts/PublicLayout'
 import { RequireAuth } from './layouts/RequireAuth'
 import './styles.css'
@@ -24,7 +25,7 @@ const LiveAssessmentResult = lazy(() => import('./pages/LiveAssessmentResult'))
 const Practice = lazy(() => import('./pages/Practice'))
 const Learning = lazy(() => import('./pages/Learning'))
 const Analytics = lazy(() => import('./pages/Analytics'))
-const Recalla = lazy(() => import('./pages/Recalla'))
+
 const AdaptiveAssessment = lazy(() => import('./pages/AdaptiveAssessment'))
 const Passport = lazy(() => import('./pages/Passport'))
 const DemoAnalytics = lazy(() => import('./pages/DemoAnalytics'))
@@ -62,7 +63,7 @@ function AssessmentRoute() {
 function WorkspaceLayout() {
   const { state } = useAuth()
   if (state.status !== 'authenticated') return null
-  return <DemoProvider key={state.user.id} accountId={state.user.id}><AppLayout /></DemoProvider>
+  return <DemoProvider key={state.user.id} accountId={state.user.id}><RecallaProvider><AppLayout /></RecallaProvider></DemoProvider>
 }
 
 createRoot(document.getElementById('root')!).render(
@@ -91,7 +92,7 @@ createRoot(document.getElementById('root')!).render(
             <Route path="practice" element={<Practice />} />
             <Route path="learning" element={<Learning />} />
             <Route path="analytics" element={<Analytics />} />
-            <Route path="recalla/:id?" element={<Recalla />} />
+            <Route path="recalla/:id?" element={<></>} />
             <Route path="analytics/demo" element={<DemoAnalytics />} />
             <Route path="passport" element={<Passport />} />
             <Route path="passport/demo" element={<DemoPassport />} />

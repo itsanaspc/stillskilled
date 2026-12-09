@@ -1,4 +1,5 @@
 import { mutate, request } from './apiClient'
+import { announceAssessmentActivity } from './assessmentActivity'
 import type { Answer, AssessmentQuestion } from '../types/assessment'
 
 export type AdaptiveStatus = 'in_progress' | 'completed' | 'expired' | 'incomplete' | 'insufficient_coverage'
@@ -67,11 +68,21 @@ export const adaptivePath = {
 }
 
 export const adaptiveApi = {
-  start: (user_skill: number, request_id: string, difficulty: string) =>
-    mutate<AdaptiveSession>(attempts, 'POST', { user_skill, request_id, ...(difficulty ? { difficulty } : {}) }),
-  answer: (id: number, assignment: string, answer: Answer) =>
-    mutate<AdaptiveSession>(adaptivePath.detail(id) + 'answer/', 'POST', { assignment, answer }),
-  finish: (id: number) => mutate<AdaptiveSession>(adaptivePath.detail(id) + 'finish/', 'POST'),
+  start: async (user_skill: number, request_id: string, difficulty: string) => {
+    const session = await mutate<AdaptiveSession>(attempts, 'POST', { user_skill, request_id, ...(difficulty ? { difficulty } : {}) })
+    announceAssessmentActivity(session.status === 'in_progress')
+    return session
+  },
+  answer: async (id: number, assignment: string, answer: Answer) => {
+    const session = await mutate<AdaptiveSession>(adaptivePath.detail(id) + 'answer/', 'POST', { assignment, answer })
+    if (session.status !== 'in_progress') announceAssessmentActivity()
+    return session
+  },
+  finish: async (id: number) => {
+    const session = await mutate<AdaptiveSession>(adaptivePath.detail(id) + 'finish/', 'POST')
+    announceAssessmentActivity()
+    return session
+  },
 }
 
 export type TimedAdaptiveSession = ReturnType<typeof withAdaptiveClock>

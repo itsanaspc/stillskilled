@@ -7,6 +7,7 @@ import { useWorkspaceQuery } from '../hooks/useWorkspaceQuery'
 import { adaptiveApi, adaptivePath, adaptiveStatus, loadAdaptiveSession, withAdaptiveClock, type AdaptiveQuestion, type AdaptiveResult, type TimedAdaptiveSession } from '../services/adaptiveApi'
 import type { Answer } from '../types/assessment'
 import { recallaLink } from '../services/recallaApi'
+import { RecallaLink } from '../features/recalla/RecallaContext'
 import './adaptive-assessment.css'
 
 const reasons: Record<AdaptiveResult['stop_reason'], string> = {
@@ -44,7 +45,7 @@ function AssessmentSummary({ attempt, result }: { attempt: TimedAdaptiveSession;
       {result.missing_required_topics.length > 0 && <p>Required topics without a submitted response · {result.missing_required_topics.join(', ')}</p>}
     </Panel>
     <div className="adaptive-actions">
-      {attempt.status === 'completed' && <Link className="button secondary" to={recallaLink('assessment', attempt.user_skill, { type: 'adaptive', id: attempt.id })}>Understand my results</Link>}
+      {attempt.status === 'completed' && <RecallaLink className="button secondary" to={recallaLink('assessment', attempt.user_skill, { type: 'adaptive', id: attempt.id })}>Understand my results</RecallaLink>}
       <Link className="button primary" to="/learning">{review.length ? 'Find review and practice' : 'Open learning plan'}</Link>
       <Link className="button secondary" to="/assessments">Choose another assessment</Link>
       <Link className="button secondary" to="/assessments?tab=upcoming">Reassessment preferences</Link>

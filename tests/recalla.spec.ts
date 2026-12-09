@@ -27,7 +27,8 @@ test('uses grounded rule-based Recalla, privacy, history and safe practice on al
   await picker.getByRole('button', { name: 'Track skill' }).click()
   await expect(page.getByRole('link', { name: 'Python', exact: true })).toBeVisible()
 
-  await page.getByRole('link', { name: 'Recalla AI', exact: true }).click()
+  await page.getByRole('button', { name: 'Ask Recalla', exact: true }).click()
+  await page.getByRole('button', { name: 'Expand to full-screen' }).click()
   await expect(page.getByRole('heading', { name: 'What will you recall today?' })).toBeVisible()
   await expect(page.locator('.recalla-suggestions button')).toHaveCount(6)
   await page.setViewportSize({ width: 1440, height: 1000 })

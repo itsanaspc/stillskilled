@@ -41,11 +41,11 @@ export async function request<T>(path: string, init?: RequestInit): Promise<T> {
   return payload as T
 }
 
-export async function mutate<T>(path: string, method: 'POST' | 'PATCH' | 'DELETE', body?: object): Promise<T> {
-  const { csrf_token } = await request<{ csrf_token: string }>('auth/csrf/')
+export async function mutate<T>(path: string, method: 'POST' | 'PATCH' | 'DELETE', body?: object, signal?: AbortSignal): Promise<T> {
+  const { csrf_token } = await request<{ csrf_token: string }>('auth/csrf/', { signal })
   if (!csrf_token) throw new ApiError(brandCopy.name + ' could not verify this request.', 0)
   return request<T>(path, {
-    method,
+    method, signal,
     headers: { 'X-CSRFToken': csrf_token, 'Content-Type': 'application/json' },
     body: body === undefined ? undefined : JSON.stringify(body),
   })

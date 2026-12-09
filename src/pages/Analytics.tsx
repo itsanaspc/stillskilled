@@ -10,6 +10,7 @@ import { QueryView } from '../features/workspace/WorkspaceUI'
 import { useWorkspaceQuery } from '../hooks/useWorkspaceQuery'
 import { assessmentPath } from '../services/assessmentApi'
 import { recallaLink } from '../services/recallaApi'
+import { RecallaLink } from '../features/recalla/RecallaContext'
 import { adaptivePath, adaptiveStatus, type AdaptiveHistoryRow } from '../services/adaptiveApi'
 import type { AssessmentStatistics } from '../types/assessment'
 import { getAllWorkspacePages, workspacePath } from '../services/workspaceApi'
@@ -26,7 +27,7 @@ export default function Analytics() {
   const hasPractice = history.some((period) => period.sessions > 0)
   return <>
     <PageHeader title="Analytics" description="Review practice activity and server-graded assessment results." action={<Link className="button secondary" to="/analytics/demo">Demo analytics</Link>} />
-    <Link className="button secondary" to={recallaLink('progress', skill ? Number(skill) : undefined)}>Understand my progress</Link>
+    <RecallaLink className="button secondary" to={recallaLink('progress', skill ? Number(skill) : undefined)}>Understand my progress</RecallaLink>
     <LearningSummary mode="progress" />
     <QueryView query={portfolio}>
       <div className="page-actions">

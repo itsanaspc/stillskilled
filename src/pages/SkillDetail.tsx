@@ -12,6 +12,7 @@ import { ConfirmAction, QueryView } from '../features/workspace/WorkspaceUI'
 import { useWorkspaceQuery } from '../hooks/useWorkspaceQuery'
 import { workspaceApi, workspacePath } from '../services/workspaceApi'
 import { recallaLink } from '../services/recallaApi'
+import { RecallaLink } from '../features/recalla/RecallaContext'
 import type { TrackedSkill } from '../types/workspace'
 
 export default function SkillDetail() {
@@ -35,7 +36,7 @@ export default function SkillDetail() {
       {tracked && <>
         <PageHeader title={tracked.skill.name} description={tracked.skill.category.name + (tracked.is_archived ? ' · Archived' : '')}
           action={<>{!tracked.is_archived && <Link to={'/practice?skill=' + tracked.id + '&log=1'} className="button primary"><Activity size={17} /> Log practice</Link>}
-            <Link className="button secondary" to={recallaLink('recall', tracked.id)}>Recall this skill</Link>
+            <RecallaLink className="button secondary" to={recallaLink('recall', tracked.id)}>Recall this skill</RecallaLink>
             <button className="button secondary" onClick={() => setDialog('profile')}><Pencil size={17} /> Edit skill</button>
             <button className="button secondary" onClick={() => setDialog('archive')}>{tracked.is_archived ? <ArchiveRestore size={17} /> : <Archive size={17} />}{tracked.is_archived ? 'Restore skill' : 'Archive skill'}</button></>} />
         {status && <p className="success-note" role="status">{status}</p>}

@@ -1,4 +1,5 @@
-import { mutate } from './apiClient'
+import { ApiError, mutate } from './apiClient'
+import { announceAssessmentActivity } from './assessmentActivity'
 
 export type Provider = 'gemini' | 'groq' | 'ollama'
 export type CloudProvider = Exclude<Provider, 'ollama'>
@@ -62,15 +63,24 @@ export const recallaPath = {
   messages: (id: string, page = 1) => chatPath(id) + 'messages/?page=' + page,
 }
 
+async function tutor(path: string, body: object, signal?: AbortSignal) {
+  try {
+    return await mutate<Turn>(path, 'POST', body, signal)
+  } catch (error) {
+    if (error instanceof ApiError && error.code === 'assessment_active') announceAssessmentActivity(true)
+    throw error
+  }
+}
+
 export const recallaApi = {
-  create: () => mutate<Conversation>(chats, 'POST', {}),
+  create: (signal?: AbortSignal) => mutate<Conversation>(chats, 'POST', {}, signal),
   rename: (id: string, title: string) => mutate<Conversation>(chatPath(id), 'PATCH', { title }),
   remove: (id: string) => mutate<void>(chatPath(id), 'DELETE'),
   privacy: (cloud_providers: CloudProvider[]) => mutate<Privacy>(recallaPath.privacy, 'PATCH', { cloud_providers }),
-  send: (id: string, message: Message) => mutate<Turn>(chatPath(id) + 'messages/', 'POST', message),
-  retry: (id: string, turn_id: string) => mutate<Turn>(chatPath(id) + 'retry/', 'POST', { turn_id }),
+  send: (id: string, message: Message, signal?: AbortSignal) => tutor(chatPath(id) + 'messages/', message, signal),
+  retry: (id: string, turn_id: string, signal?: AbortSignal) => tutor(chatPath(id) + 'retry/', { turn_id }, signal),
   reveal: (id: string, turn: string) =>
-    mutate<Turn>(chatPath(id) + 'messages/' + encodeURIComponent(turn) + '/reveal/', 'POST', { attempted: true }),
+    tutor(chatPath(id) + 'messages/' + encodeURIComponent(turn) + '/reveal/', { attempted: true }),
 }
 
 export function recallaLink(intent: Intent, userSkill?: number, assessment?: AssessmentReference) {
