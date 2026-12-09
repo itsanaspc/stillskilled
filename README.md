@@ -55,28 +55,30 @@ These are local captures from the running application with disposable demo data.
 ## Architecture
 
 ```mermaid
-flowchart LR
-    Browser["Browser · React and TypeScript"]
-    subgraph Release["Configured single-origin release"]
-        Web["Gunicorn · Django"]
-        Assets["WhiteNoise · compiled frontend and admin assets"]
-        API["Django REST Framework · session + CSRF"]
-        Learning["Assessments · learning · retention"]
-        Orgs["Organisations · roles · evidence grants"]
-        Recalla["Recalla · rule-based guidance and provider adapters"]
-        Web --> Assets
-        Web --> API
-        API --> Learning
-        API --> Orgs
-        API --> Recalla
-    end
-    Browser --> Web
-    API --> DB[("PostgreSQL · accounts and workspace records")]
-    Learning --> DB
-    Orgs --> DB
-    Recalla --> DB
-    Recalla -. "Optional · per-provider authorisation" .-> Cloud["Gemini or Groq"]
-    Recalla -. "Optional · trusted local or self-hosted endpoint" .-> Ollama["Ollama"]
+graph TD
+    A["Browser - React and TypeScript"]
+    B["Gunicorn and Django"]
+    C["WhiteNoise Static Assets"]
+    D["Django REST Framework"]
+    E["Assessments and Skill Retention"]
+    F["Organisation Management"]
+    G["Recalla AI"]
+    H[("PostgreSQL")]
+    I["Gemini or Groq"]
+    J["Optional Ollama"]
+
+    A --> B
+    B --> C
+    B --> D
+    D --> E
+    D --> F
+    D --> G
+    D --> H
+    E --> H
+    F --> H
+    G --> H
+    G -.-> I
+    G -.-> J
 ```
 
 Local development uses Vite to serve the frontend and proxy relative `/api/` requests to Django. In the release configuration, Django serves React routes and the API from one origin. Access checks run on the server, and PostgreSQL constraints reinforce tenant and assessment integrity. Recalla uses personal learning context inside organisation workspaces.
